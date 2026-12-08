@@ -298,7 +298,7 @@ PYBIND11_MODULE(libbtls, m) {
 			.def("setCalcTimeStep", &CBridge::setCalcTimeStep, py::arg("time_step"))
 			.def("update", &CBridge::Update, py::arg("next_arrival_time"), py::arg("current_time"))
 			.def("finish", &CBridge::Finish)
-			.def("initializeDataMgr", &CBridge::InitializeDataMgr, py::arg("sim_start_time"));
+			.def("initializeDataMgr", &CBridge::InitializeDataMgr, py::arg("sim_start_time"), py::arg("sim_end_time"));
 	py::class_<CBridgeLane> cbridgelane(m, "_BridgeLane");
 		cbridgelane.def("addLoadEffect", &CBridgeLane::addLoadEffect, py::arg("IL"), py::arg("weight"));
 

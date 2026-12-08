@@ -44,14 +44,18 @@ public:
 	 */
 	virtual void Update(CEvent Ev);
 
+	/// @brief Fill empty trailing counter blocks up to the end time, then flush.
+	virtual void Finish();
+
 	/**
 	 * @brief Initialize thresholds, buffers and output files.
 	 *
 	 * @param[in] BridgeLength Bridge length in metres.
 	 * @param[in] vThreshold   Peak thresholds, one per load effect.
 	 * @param[in] SimStartTime Simulation start time in seconds.
+	 * @param[in] SimEndTime   Simulation end time in seconds.
 	 */
-	virtual void Initialize(double BridgeLength, std::vector<double> vThreshold, double SimStartTime);
+	virtual void Initialize(double BridgeLength, std::vector<double> vThreshold, double SimStartTime, double SimEndTime);
 
 private:
 	/// @brief Write the per-vehicle event files.
@@ -66,14 +70,11 @@ private:
 	/// @brief Open the per-load-effect vehicle output files.
 	virtual void	OpenVehicleFiles();
 
-	/// @brief Flush the current buffer contents to disk.
-	virtual void	WriteBuffer();
-
 	/// @brief Open the optional block counter file.
 	void OpenCounterFile();
 
-	/// @brief Write the accumulated per-block counts to the counter file.
-	void WriteCounter();
+	/// @brief Write the closed block counts (and the current block if @p bFinal).
+	void WriteCounter(bool bFinal);
 
 	/// @brief Increment the counter for the current block.
 	void UpdateCounter();

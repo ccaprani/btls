@@ -280,7 +280,9 @@ class Simulation:
                 output_config
             )  # vehicle drive from one dirn then another
 
-            load_calc.initializeDataMgr(current_time)
+            load_calc.initializeDataMgr(
+                current_time, len(lane_for_calc) * vehicle_time_gap
+            )
             load_calc.setCalcTimeStep(0.01)
 
             for j, lane_index in enumerate(lane_for_calc):
@@ -364,7 +366,7 @@ class Simulation:
                 raise RuntimeError(
                     "The number of lanes in the bridge and traffic generator are not equal."
                 )
-            load_calc.initializeDataMgr(current_time)
+            load_calc.initializeDataMgr(current_time, end_time)
             load_calc.setCalcTimeStep(time_step)
             bridge_length = bridge.length
 

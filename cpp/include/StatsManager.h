@@ -43,10 +43,13 @@ public:
 	 */
 	virtual void Update(CEvent Ev);
 
+	/// @brief Fill empty trailing intervals up to the end time, then flush.
+	virtual void Finish();
+
 	/**
-	 * @brief Initialize with bridge length, load-effect count, and simulation start time.
+	 * @brief Initialize with bridge length, load-effect count, and simulation start and end times.
 	 */
-	virtual void Initialize(double BridgeLength, size_t nLE, double SimStartTime);
+	virtual void Initialize(double BridgeLength, size_t nLE, double SimStartTime, double SimEndTime);
 
 private:
 	/// @brief Write per-load-effect summary files at end-of-simulation.

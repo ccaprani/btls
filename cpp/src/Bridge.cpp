@@ -26,10 +26,10 @@ CBridge::~CBridge()
 
 }
 
-void CBridge::InitializeDataMgr(double SimStartTime)
+void CBridge::InitializeDataMgr(double SimStartTime, double SimEndTime)
 {
 	// must be called after length, thresholds, etc set
-	m_EventMgr.Initialize(m_Length, m_vThresholds, SimStartTime);
+	m_EventMgr.Initialize(m_Length, m_vThresholds, SimStartTime, SimEndTime);
 }
 
 void CBridge::setLength(double length)

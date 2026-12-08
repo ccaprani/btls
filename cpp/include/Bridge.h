@@ -171,8 +171,9 @@ public:
 	 * called after setLength(), setThresholds() and setNoLoadEffects().
 	 *
 	 * @param[in] SimStartTime Simulation start time in seconds.
+	 * @param[in] SimEndTime   Simulation end time in seconds.
 	 */
-	void InitializeDataMgr(double SimStartTime);
+	void InitializeDataMgr(double SimStartTime, double SimEndTime);
 
 	/**
 	 * @brief Get a reference to the lane at index @p iLane.

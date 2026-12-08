@@ -48,14 +48,18 @@ public:
 	 */
 	virtual void Update(CEvent Ev);
 
+	/// @brief Fill empty trailing blocks up to the end time, then flush.
+	virtual void Finish();
+
 	/**
 	 * @brief Initialize bucket storage and output files.
 	 *
 	 * @param[in] BridgeLength Bridge length in metres.
 	 * @param[in] nLE          Number of load effects tracked.
 	 * @param[in] SimStartTime Simulation start time in seconds.
+	 * @param[in] SimEndTime   Simulation end time in seconds.
 	 */
-	virtual void Initialize(double BridgeLength, size_t nLE, double SimStartTime);
+	virtual void Initialize(double BridgeLength, size_t nLE, double SimStartTime, double SimEndTime);
 
 private:
 	/// @brief Write the per-vehicle event files.

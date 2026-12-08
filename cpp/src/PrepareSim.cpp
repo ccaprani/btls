@@ -198,7 +198,7 @@ void run(std::string inFile)
 
 	// Now we know the time, we can tell bridge data managers when to start
 	for (auto& it : vBridges)
-		it->InitializeDataMgr(StartTime);
+		it->InitializeDataMgr(StartTime, EndTime);
 	
 	clock_t start = clock();
 	doSimulation(pVC, vBridges, vLanes, StartTime, EndTime);

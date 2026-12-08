@@ -20,9 +20,10 @@ CStatsManager::~CStatsManager(void)
 
 }
 
-void CStatsManager::Initialize(double BridgeLength,size_t nLE, double SimStartTime)
+void CStatsManager::Initialize(double BridgeLength,size_t nLE, double SimStartTime, double SimEndTime)
 {
 	m_SimStartTime = SimStartTime;
+	m_SimEndTime = SimEndTime;
 	m_BridgeLength = BridgeLength;
 	m_NoLoadEffects = nLE;
 
@@ -43,7 +44,11 @@ void CStatsManager::Update(CEvent curEvent)
 {
 	m_CurTime = curEvent.getStartTime();
 	
-	if( m_CurTime - m_SimStartTime > (double)(m_CurIntervalNo)*WRITE_SS_INTERVAL_SIZE && WRITE_SS_INTERVALS )
+	// events starting after the simulation end belong to the last interval
+	double rollTime = (std::min)(m_CurTime, m_SimEndTime);
+
+	// a zero interval size would make the rollover test permanently true
+	while( WRITE_SS_INTERVAL_SIZE > 0 && rollTime - m_SimStartTime > (double)(m_CurIntervalNo)*WRITE_SS_INTERVAL_SIZE && WRITE_SS_INTERVALS )
 		CheckBuffer(false);	// at the end of a block
 
 	if(curEvent.getNoVehicles() > 0)
@@ -60,14 +65,29 @@ void CStatsManager::Update(CEvent curEvent)
 
 }
 
+void CStatsManager::Finish()
+{
+	// fill any silent trailing intervals up to the simulated end time
+	while( WRITE_SS_INTERVAL_SIZE > 0 && WRITE_SS_INTERVALS && m_SimEndTime - m_SimStartTime > (double)(m_CurIntervalNo)*WRITE_SS_INTERVAL_SIZE )
+		CheckBuffer(false);
+
+	COutputManagerBase::Finish();
+}
+
 void CStatsManager::CheckBuffer(bool bForceOutput)
 {
+	if(bForceOutput)
+		m_vIntStatsBuffer.push_back(m_vIntervalStats);	// store the final interval
+
 	if(m_vIntStatsBuffer.size() == WRITE_BUFFER_SIZE || bForceOutput)
 		WriteBuffer();
 
 	if(bForceOutput && WRITE_SS_CUMULATIVE)
 		WriteCumulativeFile();
 	
+	if(bForceOutput)
+		return;	// end of simulation - no next interval to prepare
+
 	// store data and update for next interval
 	m_vIntStatsBuffer.push_back(m_vIntervalStats);
 	

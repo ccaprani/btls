@@ -38,9 +38,10 @@ CBlockMaxManager::~CBlockMaxManager()
 
 }
 
-void CBlockMaxManager::Initialize(double BridgeLength, size_t nLE, double SimStartTime)
+void CBlockMaxManager::Initialize(double BridgeLength, size_t nLE, double SimStartTime, double SimEndTime)
 {
 	m_SimStartTime = SimStartTime;
+	m_SimEndTime = SimEndTime;
 	m_BridgeLength = BridgeLength;
 	m_NoLoadEffects = nLE;
 	m_BlockMaxEvent.setNoLoadEffects(m_NoLoadEffects);
@@ -62,9 +63,11 @@ void CBlockMaxManager::Initialize(double BridgeLength, size_t nLE, double SimSta
 
 void CBlockMaxManager::Update(CEvent curEvent)
 {
-	double curTime = curEvent.getStartTime();
+	// events starting after the simulation end belong to the last block
+	double curTime = (std::min)(curEvent.getStartTime(), m_SimEndTime);
 	
-	if (curTime - m_SimStartTime > (double)(m_CurBlockNo)*m_BlockSize )
+	// a zero block size would make the rollover test permanently true
+	while (m_BlockSize > 0 && curTime - m_SimStartTime > (double)(m_CurBlockNo)*m_BlockSize )
 		CheckBuffer(false);	// at the end of a block
 
 	m_CurEventNoVehicles = curEvent.getNoVehicles();
@@ -127,6 +130,15 @@ void CBlockMaxManager::OpenVehicleFiles()
 			m_MaxEvTypesForBridge = curNoEvents;
 		}	
 	}
+}
+
+void CBlockMaxManager::Finish()
+{
+	// fill any silent trailing blocks up to the simulated end time
+	while (m_BlockSize > 0 && m_SimEndTime - m_SimStartTime > (double)(m_CurBlockNo)*m_BlockSize )
+		CheckBuffer(false);
+
+	COutputManagerBase::Finish();
 }
 
 void CBlockMaxManager::CheckBuffer(bool bForceOutput)

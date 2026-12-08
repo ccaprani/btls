@@ -76,8 +76,9 @@ public:
 	 * @param[in] BridgeLength Bridge length in metres (used to stem output filenames).
 	 * @param[in] vThresholds  Peak-recording thresholds, one per load effect.
 	 * @param[in] SimStartTime Simulation start time in seconds.
+	 * @param[in] SimEndTime   Simulation end time in seconds.
 	 */
-	void Initialize(double BridgeLength, std::vector<double> vThresholds, double SimStartTime);
+	void Initialize(double BridgeLength, std::vector<double> vThresholds, double SimStartTime, double SimEndTime);
 
 	/**
 	 * @brief Close the current event and dispatch it to the output managers.
