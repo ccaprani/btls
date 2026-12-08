@@ -161,16 +161,22 @@ class _OutputManager:
                 )
         elif key == "BM_by_no_trucks":
             for path in self._summary[key]:
-                return_dict[create_file_key(path)] = read_BM_V(path)
+                return_dict[create_file_key(path)] = read_BM_V(
+                    path, self._output_config._Output.VehicleFile.FILE_FORMAT
+                )
         elif key == "BM_by_mixed":
             for path in self._summary[key]:
-                return_dict[create_file_key(path)] = read_BM_All(path)
+                return_dict[create_file_key(path)] = read_BM_All(
+                    path, self._output_config._Output.VehicleFile.FILE_FORMAT
+                )
         elif key == "BM_summary":
             for path in self._summary[key]:
                 return_dict[create_file_key(path)] = read_BM_S(path)
         elif key == "POT_vehicle":
             for path in self._summary[key]:
-                return_dict[create_file_key(path)] = read_POT_V(path)
+                return_dict[create_file_key(path)] = read_POT_V(
+                    path, self._output_config._Output.VehicleFile.FILE_FORMAT
+                )
         elif key == "POT_summary":
             for path in self._summary[key]:
                 return_dict[create_file_key(path)] = read_POT_S(path)

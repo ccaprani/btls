@@ -20,29 +20,37 @@ def read_E_CS(file_path: Path) -> pd.DataFrame:
         The effect cumulative statistics data.
     """
 
-    # Read data
-    return_data = pd.read_csv(
-        file_path,
-        delimiter="\s+",
-        header=None,
-        skiprows=1,
-    )
-
-    # Remove the truck presence counts (it could mislead user to a wrong number of trucks presence since a truck could be involved in multiple events).
-    return_data = return_data.drop(return_data.columns[9:], axis=1)
-
-    # Set the column names
-    return_data.columns = [
+    # Set column ids
+    column_ids = [
         "Effect",
         "No. Events",
         "No. Vehicles",
         "No. Trucks",
+        "Min",
+        "Max",
         "Mean",
         "Std Dev",
         "Variance",
         "Skewness",
         "Kurtosis",
     ]
+
+    # Read data
+    try:
+        return_data = pd.read_csv(
+            file_path,
+            delimiter=r"\s+",
+            header=None,
+            skiprows=1,
+        )
+    except pd.errors.EmptyDataError:
+        return pd.DataFrame(columns=column_ids)
+
+    # Remove the truck presence counts (it could mislead user to a wrong number of trucks presence since a truck could be involved in multiple events).
+    return_data = return_data.drop(return_data.columns[11:], axis=1)
+
+    # Set the column names
+    return_data.columns = column_ids
 
     return return_data
 

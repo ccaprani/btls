@@ -28,6 +28,10 @@ def read_FR(file_path: Path) -> pd.DataFrame:
         skiprows=1,
     )
 
+    # An empty file: the grouping below drops 'No. Cycles' on pandas 1.5
+    if return_data.empty:
+        return return_data
+
     # Sort the DataFrame by 'Amplitude'
     return_data.sort_values(by="Amplitude", inplace=True)
 

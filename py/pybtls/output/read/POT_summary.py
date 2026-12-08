@@ -37,7 +37,8 @@ def read_POT_S(
         nrows=no_lines,
     )
 
-    # Override Peak Index to match the number of rows (1..N)
-    return_data["Peak Index"] = range(1, len(return_data) + 1)
+    # Override Peak Index to match the row numbers in the file
+    first_index = max(1, start_line)
+    return_data["Peak Index"] = range(first_index, first_index + len(return_data))
 
     return return_data
