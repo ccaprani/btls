@@ -102,6 +102,9 @@ void doSimulation(CVehicleClassification_sp pVC, std::vector<CBridge_sp> vBridge
 	//size_t nLanes = vLanes.size();
 	double curTime = SimStartTime;
 	//double nextTime = 0.0;
+	// bridges are only updated to the arrivals of vehicles put on them;
+	// bridgeTime is the last such arrival
+	double bridgeTime = SimStartTime;
 	int curDay = (int)(SimStartTime/86400);
 	
 	std::cout << "Starting simulation..." << std::endl;
@@ -120,24 +123,26 @@ void doSimulation(CVehicleClassification_sp pVC, std::vector<CBridge_sp> vBridge
 
 		// generate the next vehicle from the lane with the next arrival time
 		const CVehicle_sp& pVeh = vLanes[0]->GetNextVehicle();
+
+		// stop at the end of the traffic or the first arrival after the end time
+		if (pVeh == nullptr || pVeh->getTime() > SimEndTime)
+			break;
+
 		VehBuff.AddVehicle(pVeh);
-		if (CConfigData::get().Sim.CALC_LOAD_EFFECTS)
+		if (CConfigData::get().Sim.CALC_LOAD_EFFECTS && pVeh->getGVW() > CConfigData::get().Sim.MIN_GVW)
 		{
 			for (size_t i = 0; i < vBridges.size(); i++)
 			{
 				// update each bridge until the next vehicle comes on
-				vBridges[i]->Update(NextArrivalTime, curTime);
+				vBridges[i]->Update(NextArrivalTime, bridgeTime);
 				// Add the next vehicle to the bridge, if it is not a car
-				if (pVeh != nullptr && pVeh->getGVW() > CConfigData::get().Sim.MIN_GVW)
-					vBridges[i]->AddVehicle(pVeh);
+				vBridges[i]->AddVehicle(pVeh);
 			}
+			bridgeTime = NextArrivalTime;
 		}
 
 		// update the current time to that of the vehicle just added
-		if (pVeh != nullptr)
-			curTime = pVeh->getTime();
-		else	// finish
-			curTime = SimEndTime + 1.0;
+		curTime = pVeh->getTime();
 
 		// Keep informing the user
 		if (curTime > (double)(86400)*(curDay + 1))
@@ -152,7 +157,11 @@ void doSimulation(CVehicleClassification_sp pVC, std::vector<CBridge_sp> vBridge
 	if(CConfigData::get().Sim.CALC_LOAD_EFFECTS)
 	{
 		for(unsigned int i = 0; i < vBridges.size(); i++)
+		{
+			// run each bridge on until the last vehicles have crossed
+			vBridges[i]->Update(1e300, bridgeTime);	// MAGIC NUMBER - very big time
 			vBridges[i]->Finish();
+		}
 	}
 
 	VehBuff.FlushBuffer();

@@ -1,0 +1,183 @@
+import pybtls as pb
+import pytest
+import subprocess
+import sys
+from pathlib import Path
+from utils import make_il7_bridge, loader_from_rows
+
+_ZERO_SPEED_SCRIPT = """
+import sys
+from pathlib import Path
+import pybtls as pb
+
+def vehicle(t, weight, speed):
+    v = pb.Vehicle(no_axles=2)
+    v.set_axle_weights([weight / 2] * 2)
+    v.set_axle_spacings([1.0, 0.0])
+    v.set_axle_widths([2.0, 2.0])
+    v.set_time(t)
+    v.set_velocity(speed)
+    return v
+
+traffic = pb.TrafficLoader(no_lane=1)
+traffic.add_traffic(traffic=[vehicle(0.0, 100.0, 1.0), vehicle(10.0, 100.0, 0.0)])
+bridge = pb.Bridge(length=20.0, no_lane=1)
+il = pb.InfluenceLine(IL_type="built-in")
+il.set_IL(id=7, length=20.0)
+bridge.add_load_effect(inf_line_surf=il, threshold=1.0)
+cfg = pb.OutputConfig()
+cfg.set_stats_output(write_overall=True)
+sim = pb.Simulation(output_dir=Path(sys.argv[1]))
+sim.add_sim(bridge=bridge, traffic=traffic, no_day=1, output_config=cfg,
+            time_step=0.1, min_gvw=10, tag="zero_speed")
+sim.run(no_core=1)
+"""
+
+
+def _run_loader(root, tag, rows, cfg, min_gvw=10):
+    """Simulate one day of the rows; return its output manager."""
+    sim = pb.Simulation(output_dir=Path(root))
+    sim.add_sim(
+        bridge=make_il7_bridge(),
+        traffic=loader_from_rows(rows),
+        no_day=1,
+        output_config=cfg,
+        time_step=0.1,
+        min_gvw=min_gvw,
+        tag=tag,
+    )
+    sim.run(no_core=1)
+    return sim.get_output()[tag]
+
+
+def _read_records(manager, key):
+    """The output read_data(key) as plain records, to compare runs."""
+    return {stem: df.to_dict("records") for stem, df in manager.read_data(key).items()}
+
+
+def _config(**buffer):
+    cfg = pb.OutputConfig()
+    cfg.set_stats_output(
+        write_overall=True, write_intervals=True, write_flow_stats=True, **buffer
+    )
+    cfg.set_POT_output(write_summary=True, write_counter=True, **buffer)
+    cfg.set_BM_output(write_summary=True, **buffer)
+    return cfg
+
+
+def _nominal_truck():
+    v = pb.Vehicle(no_axles=2)
+    v.set_axle_weights([100.0, 100.0])
+    v.set_axle_spacings([4.0, 0.0])
+    v.set_axle_widths([2.0, 2.0])
+    return v
+
+
+def test_late_events_buffer_size(tmp_path):
+    # The 200 kN truck's own event starts after the end of the day
+    rows = [(0.0, 1.0), (86395.0, 100.0), (86399.0, 200.0), (86400.5, 1.0)]
+    out = {
+        size: _run_loader(tmp_path, f"buffer-{size}", rows, _config(buffer_size=size))
+        for size in (1, 10000)
+    }
+    for key in (
+        "BM_summary",
+        "POT_counter",
+        "E_cumulative_statistics",
+        "E_interval_statistics",
+    ):
+        assert _read_records(out[1], key) == _read_records(out[10000], key), key
+
+    bm = out[1].read_data("BM_summary")["BM_S_20_Eff_1"]
+    assert bm["Block Index"].tolist() == [1]
+    assert bm["1-Truck Event"].tolist() == [200.0]  # the beyond-end event
+    assert bm["2-Truck Event"].tolist() == [300.0]
+    counter = out[1].read_data("POT_counter")["PT_C_20"]
+    assert counter["Block"].tolist() == [1]
+    assert counter["Effect 1"].tolist() == [3]
+    intervals = out[1].read_data("E_interval_statistics")["SS_S_20_Eff_1"]
+    assert intervals["Index"].tolist() == list(range(1, 25))
+    assert int(intervals["No. Events"].sum()) == 3
+
+
+def test_recorded_traffic_cut_by_no_day(tmp_path):
+    # The last truck crosses in full; the car after the end is not in the run
+    rows = [(0.0, 1.0), (86390.0, 100.0), (86420.0, 1.0)]
+    out = _run_loader(tmp_path, "cpu", rows, _config())
+    assert out.read_data("BM_summary")["BM_S_20_Eff_1"]["1-Truck Event"].tolist() == [
+        100.0
+    ]
+    assert len(out.read_data("POT_summary")["PT_S_20_Eff_1"]) == 1
+    assert len(out.read_data("traffic_statistics")["FlowData_1_1"]) == 24
+
+
+def test_recorded_traffic_end_of_file(tmp_path):
+    # Events [10, 20), [20, 31), [31, 41) s and one for the third truck
+    rows = [(10.0, 100.0), (20.0, 100.0), (100.0, 100.0)]
+    out = _run_loader(tmp_path, "cpu", rows, _config(), min_gvw=0)
+    n_events = int(out.read_data("E_cumulative_statistics")["SS_C_20"]["No. Events"][0])
+    assert n_events == 4
+    assert len(out.read_data("POT_summary")["PT_S_20_Eff_1"]) == 4
+
+
+def test_light_arrivals_do_not_end_events(tmp_path):
+    # Cars below min_gvw arrive while the truck is on the bridge
+    rows = [(0.0, 100.0), (5.0, 1.0), (10.0, 1.0), (30.0, 1.0)]
+    out = _run_loader(tmp_path, "cpu", rows, _config())
+    stats = out.read_data("E_cumulative_statistics")["SS_C_20"]
+    assert int(stats["No. Events"][0]) == 1
+    assert len(out.read_data("POT_summary")["PT_S_20_Eff_1"]) == 1
+    flow = out.read_data("traffic_statistics")["FlowData_1_1"]
+    assert int(flow["No. Cars"].iloc[0]) == 3
+
+
+def test_generated_traffic_end_time(tmp_path):
+    # One lane, a truck every 1000 s
+    lfc = pb.LaneFlowComposition(lane_index=1, lane_dir=1)
+    lfc.assign_lane_data(
+        hourly_truck_flow=[100] * 24,
+        hourly_car_flow=[0] * 24,
+        hourly_speed_mean=[100] * 24,
+        hourly_speed_std=[0] * 24,
+        hourly_truck_composition=[[25.0, 25.0, 25.0, 25.0] for _ in range(24)],
+    )
+    traffic = pb.TrafficGenerator(no_lane=1)
+    traffic.add_lane(
+        vehicle_gen=pb.VehicleGenNominal(
+            nominal_vehicle=_nominal_truck(), COV_list=[0.0, 0.0]
+        ),
+        headway_gen=pb.HeadwayGenConstant(constant_speed=36.0, constant_gap=1000.0),
+        lfc=lfc,
+    )
+    traffic.set_start_time(0.0)
+
+    cfg = pb.OutputConfig()
+    cfg.set_vehicle_file_output(write_vehicle_file=True, vehicle_file_format=4)
+
+    sim = pb.Simulation(output_dir=tmp_path)
+    sim.add_sim(traffic=traffic, no_day=1, output_config=cfg, tag="gen")
+    sim.run(no_core=1)
+
+    vehicles = pb.garage.read_garage_file(
+        garage_path=tmp_path / "gen" / "output_traffic.txt", garage_format=4
+    )
+    times = [v.get_time() for v in vehicles]
+    assert max(times) <= 86400.0
+    assert max(times) > 86400.0 - 3600.0
+    # 86.4 arrivals in the day, give or take the first
+    assert abs(len(times) - 86400.0 / 1000.0) <= 1.0
+
+
+def test_zero_velocity_rejected(tmp_path):
+    # A truck that never leaves the bridge, run in a child process
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-c", _ZERO_SPEED_SCRIPT, str(tmp_path)],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+    except subprocess.TimeoutExpired:
+        pytest.fail("a zero-velocity truck made the simulation run forever")
+    assert proc.returncode != 0
+    assert "non-positive velocity" in proc.stderr
