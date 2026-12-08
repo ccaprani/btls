@@ -102,7 +102,7 @@ protected:
 	/// @brief Refresh block-dependent parameters at a block transition.
 	virtual void updateProperties();
 
-	/// @brief Sample from an exponential distribution with the current truck-flow rate.
+	/// @brief Sample from an exponential distribution at the current arrival rate.
 	double genExponential();
 
 	CFlowModelData_sp m_pFlowModelData;  ///< Flow model parameters (by block and lane).
@@ -200,7 +200,7 @@ typedef std::shared_ptr<CFlowGenCongested> CFlowGenCongested_sp;  ///< Shared-po
  *
  * Models free-flow traffic as a Poisson process: inter-vehicle gaps
  * are drawn from an exponential distribution whose rate is set by the
- * current truck-flow rate. Speeds come from a normal distribution.
+ * current total flow rate. Speeds come from a normal distribution.
  * This is the classical assumption for light traffic.
  *
  * @see CFlowGenerator

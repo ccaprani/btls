@@ -89,7 +89,12 @@ void CFlowGenerator::updateExponential()
 {
 	// update anything relevant to gap generation as hours changes
 
-	double mean = 3600.0 / m_TotalFlow;
+	// a model without cars arrives at the truck flow, otherwise at the total flow
+	double flow = m_TotalFlow;
+	if (m_pFlowModelData != nullptr && !m_pFlowModelData->getModelHasCars())
+		flow = m_TruckFlow;
+
+	double mean = 3600.0 / flow;
 
 	m_RNG.setScale(mean);
 	m_RNG.setLocation(0.0);	// for exponential deviates
