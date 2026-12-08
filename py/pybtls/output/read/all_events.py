@@ -37,11 +37,11 @@ def read_AE(file_path: Path, no_lines: int = None, start_line: int = 1) -> pd.Da
             engine="python",
         )
     except pd.errors.EmptyDataError:
-        return pd.DataFrame(columns=["Start Time", "No. Trucks"])
+        return pd.DataFrame(columns=["Start Time", "No. Vehicles"])
     no_effects = len(return_data.columns) - 2
 
     # Set column ids
-    column_ids = ["Start Time", "No. Trucks"] + [
+    column_ids = ["Start Time", "No. Vehicles"] + [
         f"Effect {i + 1}" for i in range(no_effects)
     ]
     return_data.columns = column_ids

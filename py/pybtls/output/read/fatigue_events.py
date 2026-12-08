@@ -44,7 +44,8 @@ def read_FE(file_path: Path, no_lines: int = None, start_line: int = 1) -> pd.Da
 
             no_effects = int((len(split_line_1) - 1) / 2)
 
-            ordered_line = [split_line_1[0], split_line_2[0]]  # Event Time, No. Trucks
+            # Event Time, No. Vehicles
+            ordered_line = [split_line_1[0], split_line_2[0]]
             for j in range(no_effects):
                 value_1 = split_line_1[2 * j + 2]
                 value_2 = split_line_2[2 * j + 2]
@@ -64,13 +65,13 @@ def read_FE(file_path: Path, no_lines: int = None, start_line: int = 1) -> pd.Da
                 break
 
     if not data_rows:
-        return pd.DataFrame(columns=["Start Time", "No. Trucks"])
+        return pd.DataFrame(columns=["Start Time", "No. Vehicles"])
 
     # Convert to DataFrame
     return_data = pd.DataFrame(data_rows)
 
     # Set column ids
-    column_ids = ["Start Time", "No. Trucks"]
+    column_ids = ["Start Time", "No. Vehicles"]
     for i in range(no_effects):
         time_max_id = f"Effect {i + 1} Max Time"
         max_id = f"Effect {i + 1} Max Amplitude"
@@ -81,6 +82,6 @@ def read_FE(file_path: Path, no_lines: int = None, start_line: int = 1) -> pd.Da
 
     # Convert data types
     return_data = return_data.astype(float)
-    return_data["No. Trucks"] = return_data["No. Trucks"].astype(int)
+    return_data["No. Vehicles"] = return_data["No. Vehicles"].astype(int)
 
     return return_data

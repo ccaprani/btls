@@ -58,7 +58,7 @@ def read_event_file(
         "Value",
         "Time",
         "Position on Bridge",
-        "No. Trucks",
+        "No. Vehicles",
         "Trucks",
     ]  # The "Position on Bridge" means the distance of the first axle of the first truck on the bridge relative to the bridge datum, at the time of the crossing event maximum effect being reached.
 
@@ -75,7 +75,7 @@ def read_event_file(
     return_data["Value"] = return_data["Value"].astype(float)
     return_data["Time"] = return_data["Time"].astype(float)
     return_data["Position on Bridge"] = return_data["Position on Bridge"].astype(float)
-    return_data["No. Trucks"] = return_data["No. Trucks"].astype(int)
+    return_data["No. Vehicles"] = return_data["No. Vehicles"].astype(int)
     # return_data["Trucks"] keeps unchanged
 
     return return_data

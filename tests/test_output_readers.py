@@ -123,7 +123,7 @@ def test_read_FE_max_min_not_swapped_regardless_of_chronological_order(tmp_path)
     df = read_FE(path)
 
     assert len(df) == 2
-    assert df["No. Trucks"].tolist() == [3, 4]
+    assert df["No. Vehicles"].tolist() == [3, 4]
 
     assert df["Effect 1 Max Time"].iloc[0] == 150.0
     assert df["Effect 1 Max Amplitude"].iloc[0] == 50.0
@@ -143,7 +143,7 @@ def test_read_FE_empty_file(tmp_path):
     df = read_FE(path)
 
     assert len(df) == 0
-    assert list(df.columns) == ["Start Time", "No. Trucks"]
+    assert list(df.columns) == ["Start Time", "No. Vehicles"]
 
 
 def test_read_AE_empty_file(tmp_path):
@@ -151,7 +151,7 @@ def test_read_AE_empty_file(tmp_path):
     path.write_text("")
     df = read_AE(path)
     assert len(df) == 0
-    assert list(df.columns) == ["Start Time", "No. Trucks"]
+    assert list(df.columns) == ["Start Time", "No. Vehicles"]
 
 
 def test_read_TH_empty_file(tmp_path):
@@ -159,7 +159,7 @@ def test_read_TH_empty_file(tmp_path):
     path.write_text("")
     df = read_TH(path)
     assert len(df) == 0
-    assert list(df.columns) == ["Time", "No. Trucks"]
+    assert list(df.columns) == ["Time", "No. Vehicles"]
 
 
 def test_read_POT_C_empty_file(tmp_path):
@@ -175,7 +175,7 @@ def test_read_POT_S_empty_file(tmp_path):
     path.write_text("")
     df = read_POT_S(path)
     assert len(df) == 0
-    assert list(df.columns) == ["Peak Index", "Time", "No. Trucks", "Peak Value"]
+    assert list(df.columns) == ["Peak Index", "Time", "No. Vehicles", "Peak Value"]
 
 
 def test_read_FR_empty_file(tmp_path):
@@ -249,9 +249,44 @@ def test_read_event_file_family_empty_file(tmp_path, reader):
         "Value",
         "Time",
         "Position on Bridge",
-        "No. Trucks",
+        "No. Vehicles",
         "Trucks",
     ]
+
+
+def test_read_AE_has_no_vehicles_column(tmp_path):
+    path = tmp_path / "BL_20.0_AllEvents.txt"
+    path.write_text("100.000\t3\t50.0\n")
+    df = read_AE(path)
+    assert "No. Vehicles" in df.columns
+    assert df["No. Vehicles"].iloc[0] == 3
+
+
+def test_read_event_file_has_no_vehicles_column(tmp_path):
+    vehicles = pb.garage.read_garage_file(garage_path=GARAGE, garage_format=4)[:3]
+    path = tmp_path / "BM_V_20.0_1.txt"
+    path.write_text(_event_file_text(vehicles, tmp_path))
+    df = read_event_file(path, 4)
+    assert "No. Vehicles" in df.columns
+    assert df["No. Vehicles"].iloc[0] == 3
+    assert len(df["Trucks"].iloc[0]) == 3
+
+
+def test_read_FE_has_no_vehicles_column(tmp_path):
+    path = tmp_path / "BL_20.0_Fatigue.txt"
+    path.write_text("1000.00\t100.00\t10.00\n3\t150.00\t50.00\n")
+    df = read_FE(path)
+    assert "No. Vehicles" in df.columns
+    assert df["No. Vehicles"].iloc[0] == 3
+
+
+def test_read_E_CS_keeps_no_trucks_column(tmp_path):
+    # E_cumulative_statistics genuinely reports truck counts; must not rename.
+    path = tmp_path / "SS_CS_20.0_1.txt"
+    path.write_text("header\n" "1 10 8 5 1.0 5.0 3.0 0.5 0.25 0.1 -0.2 0 0 0\n")
+    df = read_E_CS(path)
+    assert "No. Trucks" in df.columns
+    assert df["No. Trucks"].iloc[0] == 5
 
 
 def test_read_POT_S_peak_index_offset_by_start_line(tmp_path):
