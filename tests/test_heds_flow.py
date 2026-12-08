@@ -1,5 +1,8 @@
 import pybtls as pb
 import pytest
+import re
+import subprocess
+import sys
 from pathlib import Path
 from utils import remove_folder
 
@@ -61,3 +64,28 @@ def test_heds_truck_rate():
     # Rate from the truck flow alone; 10% is over four SDs of the daily count
     arrivals_per_hour = len(vehicles) / (24 * NO_DAY)
     assert arrivals_per_hour == pytest.approx(truck_flow, rel=0.10)
+
+
+def test_heds_flow_above_top_band():
+    # Run in a child process, so that a crash fails only this test
+    root = Path(__file__).parent / "temp_heds_top_band"
+    remove_folder(root)
+    code = (
+        "import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); "
+        "import test_heds_flow as t; "
+        "print('HEDS_VEHICLES=%d' % len(t._run(Path(sys.argv[2]), 300, 0)))"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", code, str(Path(__file__).parent), str(root)],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    remove_folder(root)
+
+    assert result.returncode == 0, result.stderr[-2000:]
+    assert result.stdout.count("is above the highest HeDS flow interval") == 1
+    found = re.findall(r"^HEDS_VEHICLES=(\d+)$", result.stdout, flags=re.M)
+    assert len(found) == 1, result.stdout[-2000:]
+    # Top band (230 /h) about 6640 vehicles a day, lowest band (70 /h) about 5790
+    assert 6300 <= int(found[0]) <= 7100

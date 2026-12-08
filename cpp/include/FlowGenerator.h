@@ -162,6 +162,7 @@ private:
 	CFlowModelDataHeDS_sp m_pFMD;  ///< HeDS model data.
 	matrix m_vHeDS;                ///< Per-flow-rate headway cumulative distribution table.
 	Normal m_Speed;                ///< Normal distribution from which speeds are drawn.
+	bool m_bFlowRangeWarned;       ///< True once the above-range flow warning has been issued.
 };
 typedef std::shared_ptr<CFlowGenHeDS> CFlowGenHeDS_sp;  ///< Shared-pointer alias for CFlowGenHeDS.
 
