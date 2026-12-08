@@ -70,6 +70,18 @@ void CVehicleBuffer::AddVehicle(const CVehicle_sp& pVeh)
 		FlushBuffer();
 }
 
+void CVehicleBuffer::FlushBuffer(double endtime)
+{
+	if(WRITE_FLOW_STATS)
+	{
+		// fill any silent trailing hours up to the end time
+		double endRelTime = endtime - m_FirstHour*3600.0;
+		while(endRelTime > m_CurHour*3600.0)
+			flushFlowData();
+	}
+	FlushBuffer();
+}
+
 void CVehicleBuffer::FlushBuffer()
 {
 	if(WRITE_VEHICLE_FILE)
@@ -106,7 +118,7 @@ void CVehicleBuffer::updateFlowData(const CVehicle_sp& pV)
 		return;
 
 	double curRelTime = pV->getTime() - m_FirstHour*3600.0;
-	if (curRelTime > m_CurHour*3600.0)
+	while (curRelTime > m_CurHour*3600.0)
 		flushFlowData();
 	
 	// get ref to data

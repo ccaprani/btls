@@ -155,7 +155,7 @@ void doSimulation(CVehicleClassification_sp pVC, std::vector<CBridge_sp> vBridge
 			vBridges[i]->Finish();
 	}
 
-	VehBuff.FlushBuffer();
+	VehBuff.FlushBuffer(SimEndTime);
 }
 
 void run(std::string inFile) 

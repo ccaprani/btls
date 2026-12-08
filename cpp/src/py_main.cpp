@@ -654,7 +654,8 @@ PYBIND11_MODULE(libbtls, m) {
 	py::class_<CVehicleBuffer> cvehiclebuffer(m, "_VehicleBuffer");
 		cvehiclebuffer.def(py::init<CConfigDataCore&, CVehicleClassification_sp, double>(), py::arg("config"), py::arg("vehicle_classifier"), py::arg("start_time"))
 			.def("addVehicle", &CVehicleBuffer::AddVehicle, py::arg("vehicle"))
-			.def("flushBuffer", &CVehicleBuffer::FlushBuffer);
+			.def("flushBuffer", py::overload_cast<>(&CVehicleBuffer::FlushBuffer))
+			.def("flushBuffer", py::overload_cast<double>(&CVehicleBuffer::FlushBuffer), py::arg("sim_end_time"));
 
 
 	py::class_<CMultiModalNormal> cmultimodalnormal(m, "_MultiModalNormal");

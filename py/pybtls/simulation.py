@@ -418,7 +418,7 @@ class Simulation:
         if isinstance(bridge, Bridge):
             load_calc.finish()
 
-        vehicle_buffer.flushBuffer()
+        vehicle_buffer.flushBuffer(end_time)
         os.chdir(sim_root)
 
         return _OutputManager(output_root, sim_tag, output_config)

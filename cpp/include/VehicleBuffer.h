@@ -101,6 +101,12 @@ public:
 	 */
 	void FlushBuffer();
 
+	/**
+	 * @brief Flush the buffer, first filling empty trailing flow hours up to the end time.
+	 * @param[in] endtime Simulation end time in seconds.
+	 */
+	void FlushBuffer(double endtime);
+
 private:
 	/// @brief Write all buffered vehicles to the vehicle output file.
 	void writeFlowData();
