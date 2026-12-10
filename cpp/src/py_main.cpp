@@ -557,12 +557,19 @@ PYBIND11_MODULE(libbtls, m) {
 			.def(py::pickle(
 				[](CVehicle_sp self) {  // __getstate__
 
-					return self->getPropInTuple();
+					// the class is not in the property tuple
+					Classification cl = self->getClass();
+					return py::make_tuple(self->getPropInTuple(), cl.m_ID, cl.m_String, cl.m_Desc);
 				},
-				[](py::tuple propTuple) {  // __setstate__
+				[](py::tuple state) {  // __setstate__
 
 					CVehicle_sp vehicle = std::make_shared<CVehicle>();
-					vehicle->setPropByTuple(propTuple);
+					if (state.size() == 4 && py::isinstance<py::tuple>(state[0])) {
+						vehicle->setPropByTuple(state[0].cast<py::tuple>());
+						vehicle->setClass(Classification(state[1].cast<size_t>(), state[2].cast<std::string>(), state[3].cast<std::string>()));
+					} else {  // pickled before the class was added: the property tuple alone
+						vehicle->setPropByTuple(state);
+					}
 					
 					return vehicle;
 				}
