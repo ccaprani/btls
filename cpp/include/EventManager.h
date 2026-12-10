@@ -86,6 +86,8 @@ public:
 	 * vehicle enters or leaves). Hands the completed @ref CEvent to the
 	 * POT, block-max, statistics and fatigue managers, and appends it to
 	 * the all-events buffer.
+	 * When coincident output is enabled, the block-maximum manager receives
+	 * the coincident values before it receives the completed event.
 	 */
 	void EndEvent();
 
@@ -104,6 +106,8 @@ public:
 	 * each load effect, compares @p vEffs[i] against the current
 	 * maximum/minimum and updates if larger/smaller. Optionally writes
 	 * a row to the time-history output file.
+	 * When coincident output is enabled, each new maximum keeps the values
+	 * of all load effects at that time step.
 	 *
 	 * @param[in] vEffs    Current load-effect values, one per load effect.
 	 * @param[in] position Position of the lead vehicle in metres.
@@ -143,6 +147,7 @@ private:
 
 	CEventBuffer		m_AllEventBuffer;    ///< Buffer of every completed event, flushed in batches.
 	CEventBuffer		m_FatigueEventBuffer;///< Buffer of events flagged for fatigue analysis.
+	std::vector<std::vector<double>>	m_vCoincidentRows;		///< Current event's coincident values, indexed by load effect.
 	CBlockMaxManager	m_BlockMaxManager;   ///< Block-maxima writer, one maximum per time block per load effect.
 	CPOTManager			m_POTManager;        ///< Peaks-over-threshold writer.
 	CStatsManager		m_StatsManager;      ///< Running statistics (mean, variance, etc.) writer.
@@ -175,6 +180,7 @@ private:
 	bool	WRITE_FATIGUE_EVENT;             ///< If true, completed events feed the fatigue buffer.
 
 	bool	WRITE_BM;                        ///< Enable block-maxima output.
+	bool	WRITE_BM_COINCIDENT;             ///< Enable coincident block-maximum output.
 	bool	WRITE_POT;                       ///< Enable peaks-over-threshold output.
 	bool	WRITE_STATS;                     ///< Enable running-statistics output.
 	bool	DO_FATIGUE_RAINFLOW;             ///< Enable fatigue rainflow counting.

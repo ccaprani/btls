@@ -24,6 +24,8 @@
  * effect value, the simulation time and lead-vehicle position at which
  * the value was observed, and the list of vehicles on the bridge at that
  * moment (so that per-vehicle detail can be written out in event files).
+ * A mixed block maximum can also carry the values of all load effects at
+ * that moment.
  *
  * Effects are orderable by value for sorting in the output buffers.
  *
@@ -61,6 +63,12 @@ public:
 	/// @brief Get the load-effect value in the influence line's native units.
 	double getValue() const;
 
+	/// @brief Values of all load effects at the time of this mixed block maximum.
+	const std::vector<double>& getCoincident() const;
+	/// @brief Set the coincident values on a mixed block maximum.
+	/// @param[in] values All load effects at the same time as this maximum.
+	void setCoincident(const std::vector<double>& values);
+
 	/// @brief Set the observation time in seconds.
 	void setTime(double time);
 
@@ -94,6 +102,7 @@ private:
 	double m_Time;         ///< Observation time in seconds.
 	double m_Val;          ///< Load-effect value in native units.
 	double m_Dist;         ///< Lead-vehicle position along the bridge, in metres.
+	std::vector<double> m_vCoincident;  ///< Populated only on mixed block maxima.
 	std::vector<CVehicle> m_vVehicles;  ///< Vehicles contributing to this observation.
 };
 

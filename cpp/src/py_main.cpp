@@ -110,6 +110,7 @@ PYBIND11_MODULE(libbtls, m) {
 					blockmax_dict["BLOCK_SIZE_DAYS"] = self.Output.BlockMax.BLOCK_SIZE_DAYS;
 					blockmax_dict["BLOCK_SIZE_SECS"] = self.Output.BlockMax.BLOCK_SIZE_SECS;
 					blockmax_dict["WRITE_BM_BUFFER_SIZE"] = self.Output.BlockMax.WRITE_BM_BUFFER_SIZE;
+					blockmax_dict["WRITE_BM_COINCIDENT"] = self.Output.BlockMax.WRITE_BM_COINCIDENT;
 					output_dict["BlockMax"] = blockmax_dict;
 
 					py::dict pot_dict;
@@ -184,6 +185,11 @@ PYBIND11_MODULE(libbtls, m) {
 					config.Output.BlockMax.BLOCK_SIZE_SECS = attribute_dict["Output"]["BlockMax"]["BLOCK_SIZE_SECS"].cast<size_t>();
 					config.Output.BlockMax.WRITE_BM_BUFFER_SIZE = attribute_dict["Output"]["BlockMax"]["WRITE_BM_BUFFER_SIZE"].cast<size_t>();
 
+					// Older save_output pickles predate coincident block-maximum output.
+					py::dict blockmax_dict = attribute_dict["Output"]["BlockMax"].cast<py::dict>();
+					if(blockmax_dict.contains("WRITE_BM_COINCIDENT"))
+						config.Output.BlockMax.WRITE_BM_COINCIDENT = blockmax_dict["WRITE_BM_COINCIDENT"].cast<bool>();
+
 					config.Output.POT.WRITE_POT = attribute_dict["Output"]["POT"]["WRITE_POT"].cast<bool>();
 					config.Output.POT.WRITE_POT_VEHICLES = attribute_dict["Output"]["POT"]["WRITE_POT_VEHICLES"].cast<bool>();
 					config.Output.POT.WRITE_POT_SUMMARY = attribute_dict["Output"]["POT"]["WRITE_POT_SUMMARY"].cast<bool>();
@@ -253,7 +259,8 @@ PYBIND11_MODULE(libbtls, m) {
 						.def_readwrite("WRITE_BM_MIXED", &CConfigDataCore::Output_Config::BlockMax_Config::WRITE_BM_MIXED)
 						.def_readwrite("BLOCK_SIZE_DAYS", &CConfigDataCore::Output_Config::BlockMax_Config::BLOCK_SIZE_DAYS)
 						.def_readwrite("BLOCK_SIZE_SECS", &CConfigDataCore::Output_Config::BlockMax_Config::BLOCK_SIZE_SECS)
-						.def_readwrite("WRITE_BM_BUFFER_SIZE", &CConfigDataCore::Output_Config::BlockMax_Config::WRITE_BM_BUFFER_SIZE);
+						.def_readwrite("WRITE_BM_BUFFER_SIZE", &CConfigDataCore::Output_Config::BlockMax_Config::WRITE_BM_BUFFER_SIZE)
+						.def_readwrite("WRITE_BM_COINCIDENT", &CConfigDataCore::Output_Config::BlockMax_Config::WRITE_BM_COINCIDENT);
 			py::class_<CConfigDataCore::Output_Config::POT_Config> pot_config(output_config, "POT_Config");
 				pot_config.def_readwrite("WRITE_POT", &CConfigDataCore::Output_Config::POT_Config::WRITE_POT)
 					.def_readwrite("WRITE_POT_VEHICLES", &CConfigDataCore::Output_Config::POT_Config::WRITE_POT_VEHICLES)

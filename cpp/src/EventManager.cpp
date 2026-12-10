@@ -25,6 +25,7 @@ CEventManager::CEventManager(CConfigDataCore& config)
 	WRITE_FATIGUE_EVENT		= m_Config.Output.WRITE_FATIGUE_EVENT;
 
 	WRITE_BM	= m_Config.Output.BlockMax.WRITE_BM;
+	WRITE_BM_COINCIDENT = WRITE_BM && m_Config.Output.BlockMax.WRITE_BM_COINCIDENT;
 	WRITE_POT	= m_Config.Output.POT.WRITE_POT;
 	WRITE_STATS = m_Config.Output.Stats.WRITE_STATS;
 
@@ -45,6 +46,9 @@ void CEventManager::Initialize(double BridgeLength, std::vector<double> vThresho
 	m_BridgeLength = BridgeLength;
 	m_vThresholds = vThresholds;
 	m_NoLoadEffects = m_vThresholds.size();
+
+	if(WRITE_BM_COINCIDENT)
+		m_vCoincidentRows.resize(m_NoLoadEffects);
 
 	if(WRITE_EACH_EVENT)
 		m_AllEventBuffer.setOutFile(m_BridgeLength);
@@ -103,6 +107,8 @@ void CEventManager::UpdateEffects(std::vector<double> vEffs, double position, do
 			Eff.setTime(m_CurTime);			// the time at which it occurs
 			Eff.setPosition(position);		// the position of the first axle on the bridge
 			Eff.AddVehicles(m_vVehicles);
+			if(WRITE_BM_COINCIDENT)
+				m_vCoincidentRows[k] = vEffs;
 		}
 	}
 	
@@ -143,10 +149,14 @@ void CEventManager::EndEvent()
 	if(WRITE_FATIGUE_EVENT)
 		m_FatigueEventBuffer.AddEvent(m_CurEvent);
 
+	if(WRITE_BM_COINCIDENT) m_BlockMaxManager.setCoincidentRows(m_vCoincidentRows);
 	if(WRITE_BM) m_BlockMaxManager.Update(m_CurEvent);
 	if(WRITE_POT) m_POTManager.Update(m_CurEvent);
 	if(WRITE_STATS) m_StatsManager.Update(m_CurEvent);
 	if(DO_FATIGUE_RAINFLOW) m_FatigueManager.Update();
+
+	for(size_t i = 0; i < m_vCoincidentRows.size(); i++)
+		m_vCoincidentRows[i].clear();
 
 	// reset for next event - must be last thing done
 	m_CurEvent.reset();

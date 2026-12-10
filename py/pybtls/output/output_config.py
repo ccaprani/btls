@@ -79,6 +79,7 @@ class OutputConfig(_ConfigDataCore):
         block_size_days: int = 1,
         block_size_secs: int = 0,
         buffer_size: int = 10000,
+        write_coincident: bool = False,
     ) -> None:
         """
         Config for conducting block-max analysis to load events and writing data to HDD.
@@ -102,6 +103,13 @@ class OutputConfig(_ConfigDataCore):
 
         buffer_size : int, optional\n
             The buffer size for writing data to HDD. The default is 10000.
+
+        write_coincident : bool, optional\n
+            Whether to write coincident load effects for each block. The default is False.
+            For each load effect, the row gives the same block maximum and time
+            as the mixed block-maximum file, with all load effects at that time.
+            A block with no event of its own has nan for the time and all values
+            because there is no instant to report.
         """
 
         self._Output.BlockMax.WRITE_BM = True
@@ -111,6 +119,7 @@ class OutputConfig(_ConfigDataCore):
         self._Output.BlockMax.BLOCK_SIZE_DAYS = block_size_days
         self._Output.BlockMax.BLOCK_SIZE_SECS = block_size_secs
         self._Output.BlockMax.WRITE_BM_BUFFER_SIZE = buffer_size
+        self._Output.BlockMax.WRITE_BM_COINCIDENT = write_coincident
 
     def set_POT_output(
         self,

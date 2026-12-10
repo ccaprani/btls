@@ -35,3 +35,25 @@ Traffic file format
    :alt: WIM database format
    :align: center
    :figwidth: 90%
+
+Coincident block maxima
+-----------------------
+
+Use ``OutputConfig.set_BM_output(write_coincident=True)`` to write
+``BM_C_<span>.txt``. For each block and load effect, the row gives the same
+block maximum and time as the mixed block-maximum file, followed by the values
+of all load effects at that instant. BTLS selects the largest absolute value
+and retains its sign. If two values have equal magnitude, BTLS keeps the later
+observation. The event start time determines the block, so the time of the
+maximum can fall after the block boundary.
+
+The tab-separated header is ``Block Index``, ``Max Effect``, ``Time``,
+``Max Value``, then ``Effect 1`` through ``Effect n`` in the order added to
+the bridge. ``Max Effect`` is the number of the effect whose maximum is
+reported. Time is in seconds. Time and load effects are printed to three
+decimal places. Closely spaced observations can therefore have the same
+printed time. A block with no event of its own has ``nan`` in the time and
+all value columns because there is no instant to report.
+
+Read the file with ``output_manager.read_data("BM_coincident")``.
+See :doc:`notebooks/BM_coincident` for an example with two girders.

@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "BlockMaxManager.h"
+#include <stdexcept>
 
 
 //////////////////////////////////////////////////////////////////////
@@ -21,6 +22,7 @@ CBlockMaxManager::CBlockMaxManager(CConfigDataCore& config)
 	WRITE_VEHICLES		= config.Output.BlockMax.WRITE_BM_VEHICLES;
 	WRITE_SUMMARY		= config.Output.BlockMax.WRITE_BM_SUMMARY;
 	WRITE_BM_MIXED		= config.Output.BlockMax.WRITE_BM_MIXED;
+	WRITE_BM_COINCIDENT = config.Output.BlockMax.WRITE_BM && config.Output.BlockMax.WRITE_BM_COINCIDENT;
 
 	FILE_FORMAT 		= config.Output.VehicleFile.FILE_FORMAT;
 
@@ -38,13 +40,33 @@ CBlockMaxManager::~CBlockMaxManager()
 
 }
 
+void CBlockMaxManager::setCoincidentRows(const std::vector<std::vector<double>>& rows)
+{
+	m_vCoincidentRows = rows;
+}
+
 void CBlockMaxManager::Initialize(double BridgeLength, size_t nLE, double SimStartTime)
 {
 	m_SimStartTime = SimStartTime;
 	m_BridgeLength = BridgeLength;
 	m_NoLoadEffects = nLE;
+	if(nLE == 0) WRITE_BM_COINCIDENT = false;
 	m_BlockMaxEvent.setNoLoadEffects(m_NoLoadEffects);
 	m_BMMixedEvent.setNoEffects(m_NoLoadEffects);
+
+	if(WRITE_BM_COINCIDENT)
+	{
+		m_vCoincidentRows.resize(m_NoLoadEffects);
+		m_CoincidentFile = m_FileStem + "_C_" + to_string(m_BridgeLength) + ".txt";
+		std::ofstream outFile(m_CoincidentFile.c_str(), std::ios::out);
+		outFile << "Block Index\tMax Effect\tTime\tMax Value";
+		for(size_t k = 0; k < m_NoLoadEffects; k++)
+			outFile << "\tEffect " << k+1;
+		outFile << '\n';
+		outFile.close();
+		if(!outFile)
+			throw std::runtime_error("Could not write " + m_CoincidentFile);
+	}
 
 	if(WRITE_SUMMARY)
 		OpenSummaryFiles();
@@ -101,7 +123,11 @@ void CBlockMaxManager::UpdateMixedEvents(CEvent Ev)
 		double curVal = curEff.getValue();
 		double prevVal = BMEff.getValue();
 		if(fabs(curVal) >= fabs(prevVal))
+		{
 			m_BMMixedEvent.setMaxEffect(Ev.m_vMaxEffects[k],k);
+			if(WRITE_BM_COINCIDENT)
+				BMEff.setCoincident(m_vCoincidentRows[k]);
+		}
 	}
 }
 
@@ -160,6 +186,37 @@ void CBlockMaxManager::WriteBuffer()
 			CEvent& Ev = m_vMixedEvents[iBlock];
 			Ev.writeToFile(m_MixedEventFile);
 		}
+	}
+
+	if(WRITE_BM_COINCIDENT)
+	{
+		std::ofstream outFile(m_CoincidentFile.c_str(), std::ios::app);
+		for(size_t iBlock = 0; iBlock < m_vMixedEvents.size(); iBlock++)
+		{
+			CEvent& Ev = m_vMixedEvents[iBlock];
+			for(size_t k = 0; k < m_NoLoadEffects; k++)
+			{
+				CEffect& eff = Ev.getMaxEffect(k);
+				const std::vector<double>& row = eff.getCoincident();
+				outFile << Ev.getID() << '\t' << k+1;
+				if(row.empty())
+				{
+					outFile << "\tnan\tnan";
+					for(size_t j = 0; j < m_NoLoadEffects; j++)
+						outFile << "\tnan";
+				}
+				else
+				{
+					outFile << '\t' << to_string(eff.getTime(),3) << '\t' << to_string(eff.getValue(),3);
+					for(size_t j = 0; j < m_NoLoadEffects; j++)
+						outFile << '\t' << to_string(row[j],3);
+				}
+				outFile << '\n';
+			}
+		}
+		outFile.close();
+		if(!outFile)
+			throw std::runtime_error("Could not write " + m_CoincidentFile);
 	}
 
 	m_vBMEventsBuffer.clear();

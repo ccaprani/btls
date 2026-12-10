@@ -20,7 +20,7 @@ It provides four main functionalities:
 * Highly configurable traffic generation - The adjustable traffic statuses include flow type, traffic volume, composition, average speed, etc.; 
 * Flexible traffic load calculation - Influence lines/surfaces are used; 
 * Efficient simulation running - C++ backend and Python multiprocessing support; 
-* Embedded load data processing - Block maximum, peak-over-threshold, rainflow; 
+* Embedded load data processing - Block maximum with coincident load effects, peak-over-threshold, rainflow;
 * Well-organized output - Result data are saved in structured folders and can be read as pandas DataFrame. 
 
 However, please note that *PyBTLS* is not doing traffic microsimulation; 

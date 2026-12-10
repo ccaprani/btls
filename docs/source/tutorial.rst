@@ -16,6 +16,7 @@ An additional running example with a single vehicle case is also provided for re
     notebooks/read_traffic_example
     notebooks/single_vehicle_example
     notebooks/BM
+    notebooks/BM_coincident
     notebooks/POT
 
 .. _`Python documentation`: http://www.python.org/doc/
