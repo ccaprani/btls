@@ -32,7 +32,7 @@ def read_POT_S(
     return_data = pd.read_csv(
         file_path,
         delimiter="\s+",
-        names=["Peak Index", "Time", "No. Trucks", "Peak Value"],
+        names=["Peak Index", "Time", "No. Vehicles", "Peak Value"],
         skiprows=max(0, start_line - 1),
         nrows=no_lines,
     )

@@ -95,7 +95,7 @@ void CEventBuffer::FlushAllEventsBuff()
 void CEventBuffer::FlushFatigueBuff()
 {
 	// output structure is two lines per event, max, min in chronological order
-	// first column is event start time and no. trucks in lines 1 & 2.
+	// first column is event start time and no. vehicles in lines 1 & 2.
 
 	size_t nEvs = m_vEvents.size();
 	if(nEvs > 0)

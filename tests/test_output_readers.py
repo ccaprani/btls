@@ -123,7 +123,7 @@ def test_read_FE_max_min_not_swapped_regardless_of_chronological_order(tmp_path)
     df = read_FE(path)
 
     assert len(df) == 2
-    assert df["No. Trucks"].tolist() == [3, 4]
+    assert df["No. Vehicles"].tolist() == [3, 4]
 
     assert df["Effect 1 Max Time"].iloc[0] == 150.0
     assert df["Effect 1 Max Amplitude"].iloc[0] == 50.0
@@ -143,7 +143,7 @@ def test_read_FE_empty_file(tmp_path):
     df = read_FE(path)
 
     assert len(df) == 0
-    assert list(df.columns) == ["Start Time", "No. Trucks"]
+    assert list(df.columns) == ["Start Time", "No. Vehicles"]
 
 
 def test_read_AE_empty_file(tmp_path):
@@ -151,7 +151,15 @@ def test_read_AE_empty_file(tmp_path):
     path.write_text("")
     df = read_AE(path)
     assert len(df) == 0
-    assert list(df.columns) == ["Start Time", "No. Trucks"]
+    assert list(df.columns) == ["Start Time", "No. Vehicles"]
+
+
+@pytest.mark.parametrize("heading", ["NO. TRUCKS", "NO. VEHICLES"])
+def test_read_TH_vehicle_count(tmp_path, heading):
+    path = tmp_path / "TH_20.txt"
+    path.write_text(f"TIME (s)\t{heading}\tEFFECTS\n1.250\t3\t42.0\n")
+    df = read_TH(path)
+    assert df["No. Vehicles"].tolist() == [3]
 
 
 def test_read_TH_empty_file(tmp_path):
@@ -159,7 +167,7 @@ def test_read_TH_empty_file(tmp_path):
     path.write_text("")
     df = read_TH(path)
     assert len(df) == 0
-    assert list(df.columns) == ["Time", "No. Trucks"]
+    assert list(df.columns) == ["Time", "No. Vehicles"]
 
 
 def test_read_POT_C_empty_file(tmp_path):
@@ -175,7 +183,7 @@ def test_read_POT_S_empty_file(tmp_path):
     path.write_text("")
     df = read_POT_S(path)
     assert len(df) == 0
-    assert list(df.columns) == ["Peak Index", "Time", "No. Trucks", "Peak Value"]
+    assert list(df.columns) == ["Peak Index", "Time", "No. Vehicles", "Peak Value"]
 
 
 def test_read_FR_empty_file(tmp_path):
@@ -269,9 +277,44 @@ def test_read_event_file_family_empty_file(tmp_path, reader):
         "Value",
         "Time",
         "Position on Bridge",
-        "No. Trucks",
-        "Trucks",
+        "No. Vehicles",
+        "Vehicles",
     ]
+
+
+def test_read_AE_has_no_vehicles_column(tmp_path):
+    path = tmp_path / "BL_20.0_AllEvents.txt"
+    path.write_text("100.000\t3\t50.0\n")
+    df = read_AE(path)
+    assert "No. Vehicles" in df.columns
+    assert df["No. Vehicles"].iloc[0] == 3
+
+
+def test_read_event_file_has_no_vehicles_column(tmp_path):
+    vehicles = pb.garage.read_garage_file(garage_path=GARAGE, garage_format=4)[:3]
+    path = tmp_path / "BM_V_20.0_1.txt"
+    path.write_text(_event_file_text(vehicles, tmp_path))
+    df = read_event_file(path, 4)
+    assert "No. Vehicles" in df.columns
+    assert df["No. Vehicles"].iloc[0] == 3
+    assert len(df["Vehicles"].iloc[0]) == 3
+
+
+def test_read_FE_has_no_vehicles_column(tmp_path):
+    path = tmp_path / "BL_20.0_Fatigue.txt"
+    path.write_text("1000.00\t100.00\t10.00\n3\t150.00\t50.00\n")
+    df = read_FE(path)
+    assert "No. Vehicles" in df.columns
+    assert df["No. Vehicles"].iloc[0] == 3
+
+
+def test_read_E_CS_keeps_no_trucks_column(tmp_path):
+    # E_cumulative_statistics genuinely reports truck counts; must not rename.
+    path = tmp_path / "SS_CS_20.0_1.txt"
+    path.write_text("header\n" "1 10 8 5 1.0 5.0 3.0 0.5 0.25 0.1 -0.2 0 0 0\n")
+    df = read_E_CS(path)
+    assert "No. Trucks" in df.columns
+    assert df["No. Trucks"].iloc[0] == 5
 
 
 def test_read_POT_S_peak_index_offset_by_start_line(tmp_path):
@@ -297,10 +340,10 @@ def test_read_event_file_parses_vehicles_in_the_written_format(tmp_path):
 
     df = read_event_file(path, file_format=4)
 
-    trucks = df["Trucks"].iloc[0]
-    assert [t.get_no_axles() for t in trucks] == [v.get_no_axles() for v in vehicles]
+    read_vehicles = df["Vehicles"].iloc[0]
+    assert [v.get_no_axles() for v in read_vehicles] == [v.get_no_axles() for v in vehicles]
     # MON stores weights as integer kg, so the round trip is exact to 0.01 kN.
-    assert [t.get_gvw() for t in trucks] == pytest.approx(
+    assert [v.get_gvw() for v in read_vehicles] == pytest.approx(
         [v.get_gvw() for v in vehicles], abs=0.01
     )
 
@@ -341,9 +384,9 @@ def test_read_data_parses_event_vehicles_in_the_configured_format(
 
     data = _OutputManager(tmp_path, "run", output_config).read_data(key)
 
-    trucks = data[Path(file_name).stem]["Trucks"].iloc[0]
-    assert [t.get_no_axles() for t in trucks] == [v.get_no_axles() for v in vehicles]
-    assert [t.get_gvw() for t in trucks] == pytest.approx(
+    read_vehicles = data[Path(file_name).stem]["Vehicles"].iloc[0]
+    assert [v.get_no_axles() for v in read_vehicles] == [v.get_no_axles() for v in vehicles]
+    assert [v.get_gvw() for v in read_vehicles] == pytest.approx(
         [v.get_gvw() for v in vehicles], abs=0.01
     )
 
@@ -362,8 +405,8 @@ def test_read_event_file_five_field_vehicle(tmp_path, reader):
     df = reader(path, file_format=4)
     assert df["Index"].tolist() == [1, 1, 2]
     assert df["Effect"].tolist() == [1, 2, 1]
-    assert [len(vehicles) for vehicles in df["Trucks"]] == [1, 0, 1]
-    assert df["Trucks"].iloc[0][0].get_no_axles() == 2
+    assert [len(vehicles) for vehicles in df["Vehicles"]] == [1, 0, 1]
+    assert df["Vehicles"].iloc[0][0].get_no_axles() == 2
 
 
 @pytest.mark.parametrize("record", ["", MON_VEHICLE[:-1], "2\n", EFFECT])
@@ -389,7 +432,7 @@ def test_read_data_keeps_original_vehicle_format(tmp_path, file_format):
     output = _OutputManager(tmp_path, "run", config)
     config.set_vehicle_file_output(vehicle_file_format=1 if file_format == 4 else 4)
     df = output.read_data("BM_by_mixed")[path.stem]
-    vehicle = df["Trucks"].iloc[0][0]
+    vehicle = df["Vehicles"].iloc[0][0]
     assert vehicle.get_no_axles() == vehicles[0].get_no_axles()
     assert vehicle.get_gvw() == pytest.approx(vehicles[0].get_gvw(), abs=0.5)
 
