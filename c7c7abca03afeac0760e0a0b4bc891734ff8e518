@@ -1,0 +1,7 @@
+Include every simulated flow hour
+
+Fill intervening and trailing hours, including hours without traffic. The boundary test assigns the arrival at 3600 s to hour 1 and verifies total counts over the full day.
+
+Based directly on main at `da7137a`.
+
+CI now runs the Python 3.10–3.13 matrix on macos-latest because GitHub rejected the macos-14 runner.
