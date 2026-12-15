@@ -6,6 +6,7 @@
 #pragma once
 
 #include "CSVParse.h"
+#include "TimeUnits.h"
 
 /**
  * @brief Core simulation configuration block — the full settings tree
@@ -173,7 +174,7 @@ public:
 				{false, 4, "output_traffic.txt", 10000, false},	// VehicleFile_Config
 				{false, false, false, false, 1, 0, 10000},		// BlockMax_Config
 				{false, false, false, false, 1, 0, 10000},		// POT_Config
-				{false, false, false, 3600, 10000},				// Stats_Config
+				{false, false, false, TimeUnits::SECS_PER_HOUR, 10000},	// Stats_Config
 				{false, 3, 0.0, 10000}};						// Fatigue_Config
 
 	/// @brief Time-unit constants used throughout the simulation.
@@ -185,7 +186,9 @@ public:
 		size_t SECS_PER_HOUR;   ///< Seconds per hour (3600).
 		size_t MINS_PER_HOUR;   ///< Minutes per hour (60).
 		size_t SECS_PER_MIN;    ///< Seconds per minute (60).
-	} Time = {25, 10, 24, 3600, 60, 60};
+	} Time = {TimeUnits::DAYS_PER_MT, TimeUnits::MTS_PER_YR,
+			  TimeUnits::HOURS_PER_DAY, TimeUnits::SECS_PER_HOUR,
+			  TimeUnits::MINS_PER_HOUR, TimeUnits::SECS_PER_MIN};
 
 	/**
 	 * @brief Populate @ref Road_Config from externally-derived counts.

@@ -1,8 +1,9 @@
 #include "FlowGenerator.h"
+#include "TimeUnits.h"
 
 CFlowGenerator::CFlowGenerator(CFlowModelData_sp pFMD, EFlowModel fm)
 	: m_pFlowModelData(pFMD), m_FlowModel(fm), m_TotalFlow(0.0), m_TruckFlow(0.0)
-	, m_CurBlock(0), m_BlockSize(3600), m_BlockCount(24)
+	, m_CurBlock(0), m_BlockSize(TimeUnits::SECS_PER_HOUR), m_BlockCount(TimeUnits::HOURS_PER_DAY)
 {
 	m_pPrevVeh = nullptr;
 	m_pNextVeh = nullptr;
@@ -89,7 +90,7 @@ void CFlowGenerator::updateExponential()
 {
 	// update anything relevant to gap generation as hours changes
 
-	double mean = 3600.0 / m_TotalFlow;
+	double mean = TimeUnits::SECS_PER_HOUR / m_TotalFlow;
 
 	m_RNG.setScale(mean);
 	m_RNG.setLocation(0.0);	// for exponential deviates

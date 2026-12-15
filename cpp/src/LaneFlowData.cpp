@@ -1,11 +1,12 @@
 #include "LaneFlowData.h"
+#include "TimeUnits.h"
 
 
 CLaneFlowData::CLaneFlowData(CConfigDataCore& config)
 	: CModelData(config)
 	, m_TruckClassCount(0)
-	, m_BlockSize(3600)
-	, m_NoBlocks(24) // MAGIC NUMBER - default to older type file format
+	, m_BlockSize(TimeUnits::SECS_PER_HOUR)
+	, m_NoBlocks(TimeUnits::HOURS_PER_DAY) // older files use hourly blocks
 {
 
 }

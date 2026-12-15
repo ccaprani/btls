@@ -4,6 +4,7 @@
 
 #include <fstream>
 #include "Vehicle.h"
+#include "TimeUnits.h"
 #include "ConfigData.h"
 
 
@@ -159,7 +160,7 @@ void CVehicle::createCASTORVehicle(const std::string data)
 	m_Velocity	/= 10;			// Vel = vel / 10 for dm/s to meters/second
 	m_GVW		*= KG100_TO_KN;	// GVW * 0.981 for kg/100 to kN
 	m_Trns		/= 10;			// Trns = trns/10 for dm to meters
-	m_Sec = (double)sec + (double(hndt) / 100);
+	m_Sec = (double)sec + (double(hndt) / TimeUnits::HUNDREDTHS_PER_SEC);
 
 	setNoAxles(m_NoAxles);
 	double W;
@@ -207,7 +208,7 @@ void CVehicle::createBEDITVehicle(const std::string data)
 	m_Velocity	/= 10;			// Vel = vel / 10 for dm/s to meters/second
 	m_GVW		*= KG100_TO_KN;	// GVW * 0.981 for kg/100 to kN
 	m_Trns		/= 10;			// Trns = trns/10 for dm to meters
-	m_Sec = (double)sec + (double(hndt) / 100);
+	m_Sec = (double)sec + (double(hndt) / TimeUnits::HUNDREDTHS_PER_SEC);
 
 	setNoAxles(m_NoAxles);
 	double W;
@@ -253,7 +254,7 @@ void CVehicle::createDITISVehicle(const std::string data)
 	m_Velocity	/= 10;			// Vel = vel / 10 for dm/s to meters/second
 	m_GVW		*= KG100_TO_KN;	// GVW * 0.981 for kg/100 to kN
 	m_Trns		/= 100;			// Trns = trns/100 for cm to meters		// note differrence here to BeDIT
-	m_Sec = (double)sec + (double(hndt) / 100);
+	m_Sec = (double)sec + (double(hndt) / TimeUnits::HUNDREDTHS_PER_SEC);
 
 	setNoAxles(m_NoAxles);
 	double W;
@@ -304,10 +305,10 @@ void CVehicle::createMONVehicle(const std::string data)
 	m_Year -= MON_BASE_YEAR;	// Reduce time of first vehicle
 	m_Dir += 1;					// Dir in MON file is zero-based
 	m_Length /= 1000;			// Length = length/1000 for mm to meters 
-	m_Velocity /= 3.6;			// Vel = vel / 3.6 for km/h to meters/second
+	m_Velocity /= TimeUnits::KPH_PER_MPS;
 	m_GVW *= KG_TO_KN;			// kg to kN
 	m_Trns /= 1000;				// mm to meters
-	m_Sec /= 1000;				// ms to sec
+	m_Sec /= TimeUnits::MSECS_PER_SEC;
 
 	double W;
 	double S;
@@ -452,8 +453,9 @@ std::string CVehicle::writeCASTORData()
 	int grossWeight = Round(m_GVW/KG100_TO_KN);
 	int length		= Round(m_Length*10);
 	int transPos	= Round(m_Trns*10);
-	int sec			= Round(floor(Round(m_Sec*100.0)/100.0)); // round to hndt first
-	int hndt		= Round((m_Sec - sec) * 100);
+	int hundredths	= Round(m_Sec * TimeUnits::HUNDREDTHS_PER_SEC);
+	int sec			= Round(floor(hundredths / TimeUnits::HUNDREDTHS_PER_SEC));
+	int hndt		= Round((m_Sec - sec) * TimeUnits::HUNDREDTHS_PER_SEC);
 
 	std::ostringstream oFile;
 
@@ -520,8 +522,9 @@ std::string CVehicle::writeBEDITData()
 	int grossWeight = Round(m_GVW/KG100_TO_KN);
 	int length		= Round(m_Length*10);
 	int transPos	= Round(m_Trns*10);
-	int sec			= Round(floor(Round(m_Sec*100.0)/100.0)); // round to hndt first
-	int hndt		= Round((m_Sec - sec) * 100.0);
+	int hundredths	= Round(m_Sec * TimeUnits::HUNDREDTHS_PER_SEC);
+	int sec			= Round(floor(hundredths / TimeUnits::HUNDREDTHS_PER_SEC));
+	int hndt		= Round((m_Sec - sec) * TimeUnits::HUNDREDTHS_PER_SEC);
 
 	std::ostringstream oFile;
 
@@ -581,8 +584,9 @@ std::string CVehicle::writeDITISData()
 	int length		= Round(m_Length*10);
 	//int trackwidth	= Round(m_TrackWidth*100); // m to cm
 	int transPos	= Round(m_Trns*100);	// m to cm
-	int sec			= Round(floor(Round(m_Sec*100.0)/100.0)); // round to hndt first
-	int hndt		= Round((m_Sec - sec) * 100);
+	int hundredths	= Round(m_Sec * TimeUnits::HUNDREDTHS_PER_SEC);
+	int sec			= Round(floor(hundredths / TimeUnits::HUNDREDTHS_PER_SEC));
+	int hndt		= Round((m_Sec - sec) * TimeUnits::HUNDREDTHS_PER_SEC);
 
 	std::ostringstream oFile;
 
@@ -630,13 +634,13 @@ std::string CVehicle::writeDITISData()
 std::string CVehicle::writeMONData()
 {
 	// Reinstate time to min 2010
-	// Vel = vel * 3.6 for metres/second to km/h
+	// Convert velocity from m/s to km/h
 	// GVW *100 / 0.981 for kN to kg 
 	// Length = length*1000 for meters to mm
 	// Trns = trns/1000 for metres to mm
 
 	size_t year = m_Year + MON_BASE_YEAR;
-	size_t velocity = Round(m_Velocity * 3.6);
+	size_t velocity = Round(m_Velocity * TimeUnits::KPH_PER_MPS);
 	size_t grossWeight = Round(m_GVW * 100 / KG100_TO_KN);
 	size_t length = Round(m_Length * 1000);
 	size_t transPos = Round(m_Trns * 1000);
@@ -649,7 +653,7 @@ std::string CVehicle::writeMONData()
 	oFile.width(4);	oFile << year;	// using four digits to represent years
 	oFile.width(2);	oFile << m_Hour;
 	oFile.width(2);	oFile << m_Min;
-	oFile.width(5);	oFile << Round(1000*m_Sec);	// using 5 digits to represent milliseconds
+	oFile.width(5);	oFile << Round(TimeUnits::MSECS_PER_SEC * m_Sec);	// using 5 digits to represent milliseconds
 	oFile.width(2);	oFile << m_NoAxles;
 	oFile.width(2);	oFile << m_NoAxleGroups;
 	oFile.width(6);	oFile << grossWeight;
@@ -731,9 +735,9 @@ void CVehicle::setTime(double time)
 	m_Hour	= (int)(temp/(double)(SECS_PER_HOUR));
 	
 	temp	= temp - m_Hour * SECS_PER_HOUR;					
-	m_Min	= (int)(temp/(double)(MINS_PER_HOUR));
+	m_Min	= (int)(temp/(double)(SECS_PER_MIN));
 	
-	m_Sec = temp - m_Min * MINS_PER_HOUR;
+	m_Sec = temp - m_Min * SECS_PER_MIN;
 	
 	m_Day += 1;
 	m_Month += 1;

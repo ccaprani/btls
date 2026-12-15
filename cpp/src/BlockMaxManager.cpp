@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "BlockMaxManager.h"
+#include "TimeUnits.h"
 
 
 //////////////////////////////////////////////////////////////////////
@@ -24,7 +25,7 @@ CBlockMaxManager::CBlockMaxManager(CConfigDataCore& config)
 
 	FILE_FORMAT 		= config.Output.VehicleFile.FILE_FORMAT;
 
-	m_BlockSize = 3600 * 24 * BLOCK_SIZE_DAYS + BLOCK_SIZE_SECS;
+	m_BlockSize = TimeUnits::SECS_PER_DAY * BLOCK_SIZE_DAYS + BLOCK_SIZE_SECS;
 	m_CurBlockNo = 1;
 	m_MaxEvTypesForBridge = 0;
 	m_CurEventNoVehicles = 0;

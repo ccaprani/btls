@@ -1,4 +1,5 @@
 #include "POTManager.h"
+#include "TimeUnits.h"
 
 
 CPOTManager::CPOTManager(CConfigDataCore& config) : COutputManagerBase("PT")
@@ -11,7 +12,7 @@ CPOTManager::CPOTManager(CConfigDataCore& config) : COutputManagerBase("PT")
 	POT_COUNT_SIZE_DAYS	= config.Output.POT.POT_COUNT_SIZE_DAYS;
 	POT_COUNT_SIZE_SECS	= config.Output.POT.POT_COUNT_SIZE_SECS;
 
-	m_BlockSize = 3600 * 24 * POT_COUNT_SIZE_DAYS + POT_COUNT_SIZE_SECS;
+	m_BlockSize = TimeUnits::SECS_PER_DAY * POT_COUNT_SIZE_DAYS + POT_COUNT_SIZE_SECS;
 	m_CurBlockNo = 0;
 }
 

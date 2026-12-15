@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "ConfigData.h"
+#include "TimeUnits.h"
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
@@ -169,7 +170,7 @@ void CConfigDataCore::doDerivedConstants()
 	if(Mode.PROGRAM_MODE == 2)
 		Output.VehicleFile.WRITE_VEHICLE_FILE = true;	// regardless of user input
 
-	Traffic.CONGESTED_SPEED = Traffic.CONGESTED_SPEED/3.6;	// km/h to m/s
+	Traffic.CONGESTED_SPEED = Traffic.CONGESTED_SPEED / TimeUnits::KPH_PER_MPS;	// km/h to m/s
 	Traffic.CONGESTED_GAP = Traffic.CONGESTED_SPACING/Traffic.CONGESTED_SPEED;
 }
 /*
