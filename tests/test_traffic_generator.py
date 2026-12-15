@@ -2,8 +2,6 @@
 Tests for the traffic generators.
 """
 
-import pickle
-
 import numpy as np
 import pytest
 import pybtls as pb
@@ -80,11 +78,11 @@ def test_congested_gap_std_scales_with_mean_gap(spacing_m):
     assert headways.std() == pytest.approx(cov * mean_gap, rel=0.1)
 
 
-def _flow_lane(headway, trucks, start=0.0, cars=None):
+def _flow_lane(headway, trucks, start=0.0):
     lfc = pb.LaneFlowComposition(lane_index=1, lane_dir=1)
     lfc.assign_lane_data(
         hourly_truck_flow=trucks,
-        hourly_car_flow=cars if cars is not None else [0] * 24,
+        hourly_car_flow=[0] * 24,
         hourly_speed_mean=[250] * 24,
         hourly_speed_std=[10] * 24,
         hourly_truck_composition=[
@@ -95,7 +93,7 @@ def _flow_lane(headway, trucks, start=0.0, cars=None):
     traffic.add_lane(
         vehicle_gen=pb.VehicleGenGrave(traffic_site="Auxerre"),
         headway_gen=headway,
-        lfc=pickle.loads(pickle.dumps(lfc)),
+        lfc=lfc,
     )
     traffic.set_start_time(start)
     libbtls.seed(7)
@@ -130,23 +128,12 @@ def test_zero_flow_across_midnight(headway):
     assert closed.getNextArrivalTime() > vehicle.get_time()
 
 
-@pytest.mark.parametrize("headway", [pb.HeadwayGenFreeflow, pb.HeadwayGenHeDS])
-def test_cars_only_hour(headway):
-    lane = _flow_lane(headway(), [0] + [60] * 23, cars=[100] + [0] * 23)
-    vehicle = lane.getNextVehicle()
-    if headway is pb.HeadwayGenFreeflow:
-        assert vehicle.get_time() < 3600
-        assert vehicle.get_gvw() == 20.0
-    else:
-        assert vehicle.get_time() > 3600
-        assert vehicle.get_no_axles() == 5
-
-
-def test_zero_truck_flow_leaves_fixed_headways_unchanged():
+def test_zero_flow_leaves_fixed_headways_unchanged():
     constant = pb.HeadwayGenConstant(constant_speed=36.0, constant_gap=10.0)
+    assert _flow_lane(constant, [0] * 24).getNextArrivalTime() == pytest.approx(10.0)
+
     congested = pb.HeadwayGenCongested(
         congested_spacing=20.0, congested_speed=36.0, congested_gap_coef_var=0.0
     )
-    for model, expected in ((constant, 10.0), (congested, 2.4)):
-        lane = _flow_lane(model, [0] * 24, cars=[2] * 24)
-        assert lane.getNextArrivalTime() == pytest.approx(expected)
+    vehicle = _flow_lane(congested, [0] * 24).getNextVehicle()
+    assert vehicle.get_time() == pytest.approx((20.0 + vehicle.get_length()) / 10.0)

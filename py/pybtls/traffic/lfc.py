@@ -52,7 +52,6 @@ class LaneFlowComposition:
         self._block_size = block_size
 
         self._hourly_truck_flow = [1] * no_block  # in veh/h
-        self._hourly_car_flow = [0.0] * no_block  # needed for cars-only blocks
         self._hourly_car_percentage = [0.0] * no_block  # in percent
         self._hourly_speed_mean = [248] * no_block  # in dm/s
         self._hourly_speed_std = [10] * no_block  # in dm/s
@@ -72,7 +71,6 @@ class LaneFlowComposition:
         attribute_dict["no_block"] = self._no_block
         attribute_dict["block_size"] = self._block_size
         attribute_dict["hourly_truck_flow"] = self._hourly_truck_flow
-        attribute_dict["hourly_car_flow"] = self._hourly_car_flow
         attribute_dict["hourly_car_percentage"] = self._hourly_car_percentage
         attribute_dict["hourly_speed_mean"] = self._hourly_speed_mean
         attribute_dict["hourly_speed_std"] = self._hourly_speed_std
@@ -89,9 +87,6 @@ class LaneFlowComposition:
         self._no_block = attribute_dict["no_block"]
         self._block_size = attribute_dict["block_size"]
         self._hourly_truck_flow = attribute_dict["hourly_truck_flow"]
-        self._hourly_car_flow = attribute_dict.get(
-            "hourly_car_flow", [0.0] * self._no_block
-        )
         self._hourly_car_percentage = attribute_dict["hourly_car_percentage"]
         self._hourly_speed_mean = attribute_dict["hourly_speed_mean"]
         self._hourly_speed_std = attribute_dict["hourly_speed_std"]
@@ -134,14 +129,10 @@ class LaneFlowComposition:
             The hourly truck flow data in veh/h.
 
         hourly_car_flow : list[float]\n
-            The hourly car flow data in veh/h. Use this argument for cars-only
-            hours. Free-flow lanes close when both rates are zero. HeDS lanes
-            close whenever the truck rate is zero. Constant and congested
-            headways continue independently of the rates.
+            The hourly car flow data in veh/h.
 
         hourly_car_percentage : list[float]\n
-            The hourly car percentage data in percent. With a zero truck rate
-            a percentage alone gives zero total flow.
+            The hourly car percentage data in percent.
 
         hourly_speed_mean : list[float]\n
             The hourly mean speed data in dm/s.
@@ -191,7 +182,6 @@ class LaneFlowComposition:
             raise ValueError("Length of hourly flow data does not match.")
 
         self._hourly_truck_flow = hourly_truck_flow
-        self._hourly_car_flow = hourly_car_flow
         for i in range(self._no_block):
             total = hourly_car_flow[i] + hourly_truck_flow[i]
             self._hourly_car_percentage[i] = (
@@ -208,7 +198,6 @@ class LaneFlowComposition:
             raise ValueError("Length of hourly flow data does not match.")
 
         self._hourly_truck_flow = hourly_truck_flow
-        self._hourly_car_flow = [0.0] * self._no_block
         self._hourly_car_percentage = hourly_car_percentage
 
         self._flow_assigned = True
@@ -263,7 +252,7 @@ class LaneFlowComposition:
             for j in range(len(self._hourly_truck_composition[i])):
                 data_vector.append(self._hourly_truck_composition[i][j])
 
-            lfc.addBlockData(data_vector, self._hourly_car_flow[i])  # C++ function
+            lfc.addBlockData(data_vector)  # C++ function
 
         lfc.completeData()  # C++ function
 
