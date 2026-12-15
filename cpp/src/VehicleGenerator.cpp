@@ -36,8 +36,9 @@ void CVehicleGenerator::SetKernelGenerator()
 	}
 }
 
-void CVehicleGenerator::update(CFlowModelData_sp pFMD)
+void CVehicleGenerator::update(CFlowModelData_sp pFMD, size_t direction)
 {
+	m_CurDirection = direction;
 	m_bModelHasCars = pFMD->getModelHasCars();
 	m_vCarPercent = pFMD->getCarPercent();
 }
