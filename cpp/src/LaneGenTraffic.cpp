@@ -98,6 +98,7 @@ CVehicle_sp CLaneGenTraffic::GetNextVehicle()
 
 void CLaneGenTraffic::GenNextArrival()
 {
+	m_pFlowGen->updateFlowParams(m_NextArrivalTime);
 	GenNextVehicle();
 	GenNextTime();
 	m_pNextVeh->setTime(m_NextArrivalTime); // update with new arrival time	
@@ -117,8 +118,7 @@ void CLaneGenTraffic::GenNextTime()
 {
 	double gap = 0.0;
 	
-	m_pFlowGen->prepareNextGen(m_NextArrivalTime, m_pPrevVeh, m_pNextVeh);
-	gap = m_pFlowGen->Generate();
+	gap = m_pFlowGen->Generate(m_pPrevVeh, m_pNextVeh);
 
 	m_NextArrivalTime += gap;	
 }
