@@ -82,7 +82,7 @@ void CLaneGenTraffic::setLaneData(CLaneFlowComposition lfc, CVehicleGenerator_sp
 void CLaneGenTraffic::initLane(CFlowModelData_sp pFlowModelData)
 {
 	// Now update the vehicle generator about the flow model
-	m_pVehicleGen->update(pFlowModelData);
+	m_pVehicleGen->update(pFlowModelData, m_Direction);
 
 	GenNextArrival();	// the first arrival generation
 }
