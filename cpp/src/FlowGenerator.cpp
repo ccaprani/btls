@@ -23,16 +23,11 @@ CFlowGenerator::~CFlowGenerator()
 {
 }
 
-void CFlowGenerator::prepareNextGen(double time, CVehicle_sp pPrevVeh, CVehicle_sp pNextVeh)
+double CFlowGenerator::Generate(CVehicle_sp pPrevVeh, CVehicle_sp pNextVeh)
 {
 	m_pPrevVeh = pPrevVeh;
 	m_pNextVeh = pNextVeh;
 
-	updateBlock(time);	
-}
-
-double CFlowGenerator::Generate()
-{
 	// Assign speed based on flow model, then check min gap
 	m_pNextVeh->setVelocity(GenerateSpeed());
 	setMinGap();
@@ -59,7 +54,7 @@ void CFlowGenerator::setMaxBridgeLength(double length)
 	m_MaxBridgeLength = length;
 }
 
-void CFlowGenerator::updateBlock(double time)
+void CFlowGenerator::updateFlowParams(double time)
 {
 	// This is now made more generic: 
 	// a block is usually an hour

@@ -25,19 +25,26 @@ def read_POT_C(
     Returns
     -------
     pd.DataFrame\n
-        The POT counter data.
+        The POT counter data, including the effect columns for empty windows.
     """
 
     # Read data
-    return_data = pd.read_csv(
-        file_path,
-        sep="[\s\t]+",
-        header=None,
-        skiprows=max(1, start_line),
-        nrows=no_lines,
-        engine="python",
-    )
-    no_effects = len(return_data.columns) - 1
+    try:
+        return_data = pd.read_csv(
+            file_path,
+            sep=r"[\s\t]+",
+            header=None,
+            skiprows=max(1, start_line),
+            nrows=no_lines,
+            engine="python",
+        )
+    except pd.errors.EmptyDataError:
+        # The writer labels each effect as LE 1, LE 2, ... in the header.
+        with open(file_path, "r") as file:
+            no_effects = file.readline().split().count("LE")
+        return_data = pd.DataFrame(columns=range(no_effects + 1))
+    else:
+        no_effects = len(return_data.columns) - 1
 
     # Set column ids
     column_ids = ["Block"] + [f"Effect {i + 1}" for i in range(no_effects)]

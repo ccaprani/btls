@@ -127,7 +127,7 @@ public:
 	 *
 	 * Updates the internal cache; subsequent calls to getTimeNextVehOff()
 	 * return this value without recomputing. If the lane has no vehicles,
-	 * a large sentinel value (1e300) is returned.
+	 * @ref CConfigDataCore::Time_Config::LONG_TIME is returned.
 	 *
 	 * @return Time at which the next vehicle will leave, in seconds.
 	 */

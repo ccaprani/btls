@@ -64,7 +64,7 @@ void CBlockMaxManager::Update(CEvent curEvent)
 {
 	double curTime = curEvent.getStartTime();
 	
-	if (curTime - m_SimStartTime > (double)(m_CurBlockNo)*m_BlockSize )
+	while (m_BlockSize > 0 && curTime - m_SimStartTime > (double)(m_CurBlockNo)*m_BlockSize )
 		CheckBuffer(false);	// at the end of a block
 
 	m_CurEventNoVehicles = curEvent.getNoVehicles();

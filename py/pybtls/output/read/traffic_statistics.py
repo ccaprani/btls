@@ -7,7 +7,7 @@ __all__ = ["read_TS"]
 def read_TS(file_path: Path, no_lines: int = None, start_line: int = 1) -> pd.DataFrame:
     """
     Read the traffic statistics data from pybtls results.\n
-    This output file has a header.
+    The header identifies the pattern, axle or legacy axle classification.
 
     Parameters
     ----------
@@ -26,26 +26,24 @@ def read_TS(file_path: Path, no_lines: int = None, start_line: int = 1) -> pd.Da
         The traffic statistics data.
     """
 
-    # Check the what vehicle classifier was used
     with open(file_path, "r") as file:
-        headline = file.readline().strip()
-    if "Axles" in headline:
-        column_names = [
-            "Hour",
-            "No. Vehicles",
-            "No. Trucks",
-            "No. Cars",
-            "2-Axles",
-            "3-Axles",
-            "4-Axles",
-            "5-Axles",
+        headline = file.readline().lower()
+
+    column_names = ["Hour", "No. Vehicles", "No. Trucks", "No. Cars"]
+    if "2-axles" in headline:
+        # Older axle-count files did not have default and car class columns.
+        column_names += ["2-Axles", "3-Axles", "4-Axles", "5-Axles"]
+    elif "-axle" in headline:
+        column_names += [
+            "0: Default",
+            "1: Car",
+            "2: 2-axle",
+            "3: 3-axle",
+            "4: 4-axle",
+            "5: 5-axle",
         ]
     else:
-        column_names = [
-            "Hour",
-            "No. Vehicles",
-            "No. Trucks",
-            "No. Cars",
+        column_names += [
             "0: Default",
             "1: Car",
             "2: Pattern 11",
@@ -60,7 +58,7 @@ def read_TS(file_path: Path, no_lines: int = None, start_line: int = 1) -> pd.Da
     # Read data
     return_data = pd.read_csv(
         file_path,
-        delimiter="\s+",
+        delimiter=r"\s+",
         names=column_names,
         skiprows=max(1, start_line),
         nrows=no_lines,

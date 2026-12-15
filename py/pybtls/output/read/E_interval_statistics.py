@@ -33,7 +33,7 @@ def read_E_IS(
 
     with open(file_path, "r") as file:
         for _ in range(max(1, start_line)):
-            next(file)  # Skip the header and the specified number of lines
+            next(file, None)  # Skip the header and the specified number of lines
         i = 0
         for line in file:
             split_line = line.strip().split()  # Split by spaces or tabs
@@ -42,17 +42,15 @@ def read_E_IS(
             if no_lines is not None and i >= no_lines:
                 break
 
-    # Convert to DataFrame
-    return_data = pd.DataFrame(data_rows)
-    return_data = return_data.drop(
-        return_data.columns[10:], axis=1
-    )  # Remove the useless truck presence counts
-    return_data.columns = [
+    # Set column ids
+    column_ids = [
         "Index",
         "Time",
         "No. Events",
         "No. Vehicles",
         "No. Trucks",
+        "Min",
+        "Max",
         "Mean",
         "Std Dev",
         "Variance",
@@ -60,12 +58,27 @@ def read_E_IS(
         "Kurtosis",
     ]
 
+    if not data_rows:
+        return pd.DataFrame(columns=column_ids)
+
+    # Convert to DataFrame
+    return_data = pd.DataFrame(data_rows)
+    return_data = return_data.drop(
+        return_data.columns[12:], axis=1
+    )  # Remove the useless truck presence counts
+    return_data.columns = column_ids
+
+    # MSVC writes undefined statistics as -nan(ind).
+    return_data = return_data.replace("-nan(ind)", "nan")
+
     # Convert data types
     return_data["Index"] = return_data["Index"].astype(int)
     return_data["Time"] = return_data["Time"].astype(int)
     return_data["No. Events"] = return_data["No. Events"].astype(int)
     return_data["No. Vehicles"] = return_data["No. Vehicles"].astype(int)
     return_data["No. Trucks"] = return_data["No. Trucks"].astype(int)
+    return_data["Min"] = return_data["Min"].astype(float)
+    return_data["Max"] = return_data["Max"].astype(float)
     return_data["Mean"] = return_data["Mean"].astype(float)
     return_data["Std Dev"] = return_data["Std Dev"].astype(float)
     return_data["Variance"] = return_data["Variance"].astype(float)

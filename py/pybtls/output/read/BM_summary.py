@@ -33,7 +33,7 @@ def read_BM_S(
 
     with open(file_path, "r") as file:
         for _ in range(max(0, start_line - 1)):
-            next(file)  # Skip the specified number of lines
+            next(file, None)  # Skip the specified number of lines
         i = 0
 
         for line in file:
@@ -43,6 +43,13 @@ def read_BM_S(
             i += 1
             if no_lines is not None and i >= no_lines:
                 break
+
+    if not data_rows:
+        return pd.DataFrame(columns=["Block Index"])
+
+    # Pad short rows with zeros
+    no_columns = max(len(row) for row in data_rows)
+    data_rows = [row + ["0.0"] * (no_columns - len(row)) for row in data_rows]
 
     # Convert to DataFrame
     return_data = pd.DataFrame(data_rows)

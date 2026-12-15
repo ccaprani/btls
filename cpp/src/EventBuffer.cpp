@@ -70,8 +70,11 @@ void CEventBuffer::FlushBuffer()
 void CEventBuffer::FlushAllEventsBuff()
 {
 	size_t nEvs = m_vEvents.size();
-	CEvent Ev = m_vEvents[nEvs-1];
-	std::cout << std::endl << "Bridge " << to_string(m_BridgeLength) << " m: Flushing AllEvents buffer: " << nEvs << " events at " << Ev.getTimeStr() << '\t';
+	if(nEvs > 0)
+	{
+		CEvent Ev = m_vEvents[nEvs-1];
+		std::cout << std::endl << "Bridge " << to_string(m_BridgeLength) << " m: Flushing AllEvents buffer: " << nEvs << " events at " << Ev.getTimeStr() << '\t';
+	}
 	
 	for (size_t i = 0; i < nEvs; i++)
 	{	
@@ -92,11 +95,14 @@ void CEventBuffer::FlushAllEventsBuff()
 void CEventBuffer::FlushFatigueBuff()
 {
 	// output structure is two lines per event, max, min in chronological order
-	// first column is event start time and no. trucks in lines 1 & 2.
+	// first column is event start time and no. vehicles in lines 1 & 2.
 
 	size_t nEvs = m_vEvents.size();
-	CEvent Ev = m_vEvents[nEvs-1];
-	std::cout << std::endl << "Bridge " << to_string(m_BridgeLength) << " m: Flushing Fatigue buffer: " << nEvs << " events at " << Ev.getTimeStr() << '\t';
+	if(nEvs > 0)
+	{
+		CEvent Ev = m_vEvents[nEvs-1];
+		std::cout << std::endl << "Bridge " << to_string(m_BridgeLength) << " m: Flushing Fatigue buffer: " << nEvs << " events at " << Ev.getTimeStr() << '\t';
+	}
 	
 	for (size_t i = 0; i < nEvs; i++)
 	{	

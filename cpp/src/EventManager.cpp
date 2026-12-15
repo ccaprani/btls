@@ -177,7 +177,7 @@ void CEventManager::DoTimeHistory(int i, std::vector<double>& vEff)
 			file = "TH_" + to_string(m_BridgeLength) + ".txt";
 			m_TimeHistoryFile.open(file.c_str(), std::ios::out);
 			m_TimeHistoryFile << std::setw(12) << "TIME (s)" << "\t\t" 
-					<< "NO. TRUCKS" << "\t" << "EFFECTS" << std::endl;
+					<< "NO. VEHICLES" << "\t" << "EFFECTS" << std::endl;
 			break;
 		};
 	case 2:

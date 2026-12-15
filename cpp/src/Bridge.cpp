@@ -131,7 +131,7 @@ void CBridge::Finish()
 
 double CBridge::TimeNextVehOffBridge()
 {
-	double TimeOff = 1e300; // MAGIC NUMBER - very big time
+	double TimeOff = CConfigDataCore::Time_Config::LONG_TIME;
 	for (size_t i = 0; i < m_NoLanes; i++)
 	{
 		double temp = m_vLanes.at(i).setTimeNextVehOff();

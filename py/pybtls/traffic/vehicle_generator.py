@@ -36,8 +36,10 @@ class VehicleGenNominal:
             Nominal vehicle.
 
         COV_list : list[float]\n
-            List of COV for axle spacing and axle weight. \n
-            COV_list = [COV_AS, COV_AW].
+            Relative spreads for axle weight and axle spacing, in that order.
+            For the normal kernel these are coefficients of variation. For the
+            default triangular kernel they are fractional half-widths, so the
+            coefficient of variation is the supplied value divided by sqrt(6).
 
         Keyword Arguments
         -----------------
@@ -58,7 +60,7 @@ class VehicleGenNominal:
             raise ValueError("Invalid COV list for nominal vehicle generator.")
 
         self._nominal_vehicle = nominal_vehicle
-        self._COV_list = COV_list  # COV_list = [COV_AS, COV_AW]
+        self._COV_list = COV_list  # COV_list = [COV_AW, COV_AS]
 
         self._set_config(**kwargs)
 

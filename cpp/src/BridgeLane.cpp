@@ -1,4 +1,5 @@
 #include "BridgeLane.h"
+#include "ConfigData.h"
 #include <algorithm>
 #include <iostream>
 
@@ -131,7 +132,7 @@ double CBridgeLane::getTimeNextVehOff(void) const
 
 double CBridgeLane::setTimeNextVehOff(void)
 {
-	double TimeOff = 1e300;	// MAGIC NUMBER - very big time
+	double TimeOff = CConfigDataCore::Time_Config::LONG_TIME;
 	if(m_vVehicles.size() > 0)
 		TimeOff = m_vVehicles[0]->getTimeOffBridge();
 	for(unsigned int i = 1; i < m_vVehicles.size(); i++)
@@ -191,7 +192,7 @@ size_t CBridgeLane::purgeVehicles(double curTime)
 	{
 		// Let's check for overlaps
 		const double threshold = 0.1; // MAGIC_NUMBER warning threshold gap in sec
-		double gap = 1e300; // MAGIC NUMBER - really big number
+		double gap = CConfigDataCore::Time_Config::LONG_TIME;
 		for (size_t i = 1; i < nBefore; ++i)
 		{
 			gap = (std::min)(gap, m_vVehicles.at(i)->getTimeOffBridge() - m_vVehicles.at(i - 1)->getTimeOffBridge());

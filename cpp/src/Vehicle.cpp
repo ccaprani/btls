@@ -6,6 +6,7 @@
 #include "Vehicle.h"
 #include "ConfigData.h"
 
+using Time = CConfigDataCore::Time_Config;
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
@@ -23,14 +24,9 @@ CVehicle::~CVehicle()
 
 void CVehicle::setConstants()
 {
-	// We're not wrapping the time constants, so just use the internal values
-	DAYS_PER_MT		= CConfigData::get().Time.DAYS_PER_MT;
-	MTS_PER_YR		= CConfigData::get().Time.MTS_PER_YR;
-	
-	HOURS_PER_DAY	= CConfigData::get().Time.HOURS_PER_DAY;
-	SECS_PER_HOUR	= CConfigData::get().Time.SECS_PER_HOUR;
-	MINS_PER_HOUR	= CConfigData::get().Time.MINS_PER_HOUR;
-	SECS_PER_MIN	= CConfigData::get().Time.SECS_PER_MIN;
+	const auto& time = CConfigData::get().Time;
+	DAYS_PER_MT		= time.DAYS_PER_MT;
+	MTS_PER_YR		= time.MTS_PER_YR;
 
 	KG100_TO_KN = 0.981;
 	KG_TO_KN	= 9.81 / 1000;
@@ -719,21 +715,21 @@ void CVehicle::setTime(double time)
 {
 	double temp = time;	
 	
-	m_Year	= (int)(temp/(double)(MTS_PER_YR * DAYS_PER_MT * HOURS_PER_DAY * SECS_PER_HOUR));
+	m_Year	= (int)(temp/(double)(MTS_PER_YR * DAYS_PER_MT * Time::HOURS_PER_DAY * Time::SECS_PER_HOUR));
 	
-	temp	= time - m_Year * (double)(MTS_PER_YR * DAYS_PER_MT * HOURS_PER_DAY * SECS_PER_HOUR);	
-	m_Month	= (int)(temp/(double)(DAYS_PER_MT * HOURS_PER_DAY * SECS_PER_HOUR));
+	temp	= time - m_Year * (double)(MTS_PER_YR * DAYS_PER_MT * Time::HOURS_PER_DAY * Time::SECS_PER_HOUR);
+	m_Month	= (int)(temp/(double)(DAYS_PER_MT * Time::HOURS_PER_DAY * Time::SECS_PER_HOUR));
 	
-	temp	= temp - m_Month * DAYS_PER_MT * HOURS_PER_DAY * SECS_PER_HOUR;	
-	m_Day	= (int)(temp/(double)(HOURS_PER_DAY * SECS_PER_HOUR));		
+	temp	= temp - m_Month * DAYS_PER_MT * Time::HOURS_PER_DAY * Time::SECS_PER_HOUR;
+	m_Day	= (int)(temp/(double)(Time::HOURS_PER_DAY * Time::SECS_PER_HOUR));
 	
-	temp	= temp - m_Day * HOURS_PER_DAY * SECS_PER_HOUR;			
-	m_Hour	= (int)(temp/(double)(SECS_PER_HOUR));
+	temp	= temp - m_Day * Time::HOURS_PER_DAY * Time::SECS_PER_HOUR;
+	m_Hour	= (int)(temp/(double)(Time::SECS_PER_HOUR));
 	
-	temp	= temp - m_Hour * SECS_PER_HOUR;					
-	m_Min	= (int)(temp/(double)(MINS_PER_HOUR));
+	temp	= temp - m_Hour * Time::SECS_PER_HOUR;
+	m_Min	= (int)(temp/(double)(Time::SECS_PER_MIN));
 	
-	m_Sec = temp - m_Min * MINS_PER_HOUR;
+	m_Sec = temp - m_Min * Time::SECS_PER_MIN;
 	
 	m_Day += 1;
 	m_Month += 1;
@@ -887,12 +883,12 @@ double CVehicle::getLaneEccentricity()
 double CVehicle::getTime() const
 {
 	// working off a 10 month year & a 25 day month
-	size_t s_per_hr = SECS_PER_HOUR;
-	size_t s_per_day = SECS_PER_HOUR*HOURS_PER_DAY;
+	constexpr size_t s_per_hr = Time::SECS_PER_HOUR;
+	constexpr size_t s_per_day = s_per_hr * Time::HOURS_PER_DAY;
 
 	// Note: No. days is double to prevent overflow in the time calculation line
 	double noDays = m_Year * (double)(MTS_PER_YR * DAYS_PER_MT) + (m_Month - 1) * (double)(DAYS_PER_MT) + (m_Day-1);
-	double time = noDays * s_per_day + m_Hour * s_per_hr + m_Min * SECS_PER_MIN + m_Sec;
+	double time = noDays * s_per_day + m_Hour * s_per_hr + m_Min * Time::SECS_PER_MIN + m_Sec;
 
 	return time;
 }
