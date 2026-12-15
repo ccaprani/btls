@@ -1,0 +1,7 @@
+Complete the last crossing and validate the simulation step
+
+Advance the bridge only for qualifying vehicles, exclude arrivals after the cutoff and finish the last crossing. Reject invalid steps, non-finite or non-positive crossing speeds, and effect output without a registered effect. Traffic-only runs still work. Restore the working directory on failure. Subprocess tests cover the crash and non-advancing final updates.
+
+Merge after `fix-sim-end-accounting`, `fix-flow-hours`.
+
+CI now runs the Python 3.10–3.13 matrix on macos-latest because GitHub rejected the macos-14 runner.
