@@ -1,0 +1,7 @@
+Preserve vehicle class when pickling
+
+Carry the classification alongside the existing property tuple. Earlier vehicle-only states still load with the default class. Compare the single-core and two-core flow and event statistics for the same recorded traffic.
+
+Based directly on main at `da7137a`.
+
+CI now runs the Python 3.10–3.13 matrix on macos-latest because GitHub rejected the macos-14 runner.
