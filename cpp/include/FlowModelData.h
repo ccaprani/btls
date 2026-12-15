@@ -123,6 +123,9 @@ public:
 	CFlowModelDataHeDS(CConfigDataCore& config, CLaneFlowComposition lfc);
 	virtual ~CFlowModelDataHeDS();
 
+	/// @brief Check the lane schedule and return its peak truck flow in trucks/h.
+	static double checkTruckFlow(const vec& truckFlow, size_t laneNo);
+
 	/// @brief Read the HeDS input file and populate @c m_vHeDS.
 	virtual void ReadDataIn();
 
@@ -132,6 +135,8 @@ public:
 private:
 	/// @brief Parse the HeDS input file into @c m_vHeDS.
 	void ReadFile_HeDS();
+
+	static constexpr double MAX_TRUCK_FLOW = 250.0;  ///< HeDS limit in trucks/h per lane.
 
 	matrix m_vHeDS;  ///< Flow-rate indexed headway CDF table.
 };

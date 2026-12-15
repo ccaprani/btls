@@ -165,12 +165,10 @@ double CFlowGenHeDS::GenerateGap()
 	// third gives the u1.5s params
 	// the rest give the flowrate interval and the flowrate and it's params
 
-	int curInterval = 0;	int noIntervals = (int)m_vHeDS[0][0];
-
-	int i = 3;
-	while (i < 3 + noIntervals && Q > m_vHeDS[i][0])
-		i++;
-	curInterval = i; // not i+1 because it's a zero-based array
+	// Above the last tabulated flow, use the last row for short headways.
+	size_t curInterval = 3;
+	while (curInterval + 1 < m_vHeDS.size() && Q > m_vHeDS[curInterval][0])
+		curInterval++;
 
 	double u1s = quad(m_vHeDS[1][1], m_vHeDS[1][2], m_vHeDS[1][3], 1.0);
 	double u1pt5s = quad(m_vHeDS[2][1], m_vHeDS[2][2], m_vHeDS[2][3], 1.5);

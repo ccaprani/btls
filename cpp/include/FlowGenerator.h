@@ -125,10 +125,10 @@ typedef std::shared_ptr<CFlowGenerator> CFlowGenerator_sp;  ///< Shared-pointer 
 /**
  * @brief Flow generator using Headway Distribution Statistics (HeDS).
  *
- * The HeDS model samples the inter-vehicle gap from an empirical
- * cumulative distribution that is conditional on the current flow
- * rate. The per-flow-rate distributions are carried in a matrix
- * (@c m_vHeDS); speeds are drawn from a normal distribution.
+ * HeDS generates trucks only. The Auxerre table covers flows up to
+ * 230 trucks/h per lane. Above 230 and up to 250 trucks/h, HeDS warns
+ * once per lane and uses the last row for short headways. The exponential
+ * tail uses the specified truck flow. Higher flows are rejected.
  *
  * @see CFlowGenerator
  */

@@ -15,7 +15,8 @@ from pathlib import Path
 
 
 def main():
-    # set lane flow compositions
+    # HeDS uses truck flow only. Above 230 trucks/h per lane it warns and
+    # uses the last Auxerre row for short headways. The limit is 250 trucks/h.
     lfc_1 = pb.LaneFlowComposition(lane_index=1, lane_dir=1)
     lfc_1.assign_lane_data(
         hourly_truck_flow=[100] * 24,
