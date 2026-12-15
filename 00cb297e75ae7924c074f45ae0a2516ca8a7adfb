@@ -1,0 +1,7 @@
+Handle an empty event buffer
+
+Skip the last-event lookup and flush notice when the all-events or fatigue buffer is empty. The subprocess test filters every vehicle below the loading threshold and checks both exit status and log output.
+
+Based directly on main at `da7137a`.
+
+CI now runs the Python 3.10–3.13 matrix on macos-latest because GitHub rejected the macos-14 runner.
