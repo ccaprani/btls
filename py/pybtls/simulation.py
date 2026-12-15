@@ -346,14 +346,14 @@ class Simulation:
         else:
             vehicle_classifier = _VehClassPattern()
 
-        current_time = 0.0
-        end_time = no_day * 86400.0  # 24*3600
+        current_time = traffic.start_time if isinstance(traffic, TrafficLoader) else 0.0
+        end_time = current_time + no_day * 86400.0  # 24*3600
 
         vehicle_buffer = _VehicleBuffer(output_config, vehicle_classifier, current_time)
         bridge_length = overlap_avoid_distance  # magic number, to avoid vehicle overlap
 
         if track_progress:
-            current_day = 0
+            current_day = int(current_time // 86400)
             sim_progress_print = ""
             print("Starting simulation...")
             print("Day complete...")

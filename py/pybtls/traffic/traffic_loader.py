@@ -30,6 +30,7 @@ class TrafficLoader:
 
         self._no_lane = no_lane
         self._sim_day = None
+        self._start_time = None
         self._no_dir = None
         self._no_lane_dir_1 = None
         self._no_lane_dir_2 = None
@@ -43,6 +44,7 @@ class TrafficLoader:
         attribute_dict["tag"] = self._tag
         attribute_dict["no_lane"] = self._no_lane
         attribute_dict["sim_day"] = self._sim_day
+        attribute_dict["start_time"] = self._start_time
         attribute_dict["no_dir"] = self._no_dir
         attribute_dict["no_lane_dir_1"] = self._no_lane_dir_1
         attribute_dict["no_lane_dir_2"] = self._no_lane_dir_2
@@ -55,6 +57,7 @@ class TrafficLoader:
         self._tag = attribute_dict["tag"]
         self._no_lane = attribute_dict["no_lane"]
         self._sim_day = attribute_dict["sim_day"]
+        self._start_time = attribute_dict.get("start_time", 0.0)
         self._no_dir = attribute_dict["no_dir"]
         self._no_lane_dir_1 = attribute_dict["no_lane_dir_1"]
         self._no_lane_dir_2 = attribute_dict["no_lane_dir_2"]
@@ -153,6 +156,7 @@ class TrafficLoader:
         self._no_lane_dir_1 = traffic_data.getNoLanesDir1()
         self._no_lane_dir_2 = traffic_data.getNoLanesDir2()
         self._check_traffic()
+        self._start_time = traffic_data.getStartTime()
 
         for _ in range(traffic_data.getNoVehicles()):
             temp_vehicle = traffic_data.getNextVehicle()
@@ -191,6 +195,10 @@ class TrafficLoader:
     @property
     def sim_day(self) -> int:
         return self._sim_day
+
+    @property
+    def start_time(self) -> float:
+        return self._start_time
 
     @property
     def tag(self) -> str:

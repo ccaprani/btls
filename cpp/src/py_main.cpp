@@ -648,6 +648,7 @@ PYBIND11_MODULE(libbtls, m) {
 			.def("read", &CVehicleTrafficFile::Read, py::arg("file"), py::arg("format"))
 			.def("assignTraffic", &CVehicleTrafficFile::AssignTraffic, py::arg("vehicle_list"))
 			.def("getNoDays", &CVehicleTrafficFile::getNoDays)
+			.def("getStartTime", &CVehicleTrafficFile::getStartTime)
 			.def("getNoLanes", &CVehicleTrafficFile::getNoLanes)
 			.def("getNoDirn", &CVehicleTrafficFile::getNoDirn)
 			.def("getNoLanesDir1", &CVehicleTrafficFile::getNoLanesDir1)
