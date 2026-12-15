@@ -1,0 +1,7 @@
+Keep empty lanes out of the arrival order
+
+Copy validated replay lane indices when queuing a simulation and reject a selection with no vehicles. An initially empty native lane now sorts like an exhausted lane. With both vehicles in lane 2, standalone BTLS produced two events on each of five bridges. Lane counts still come from observed direction and lane numbers. A missing outermost lane cannot be inferred from the records.
+
+Merge after `fix-replay-start`.
+
+CI now runs the Python 3.10–3.13 matrix on macos-latest because GitHub rejected the macos-14 runner.
