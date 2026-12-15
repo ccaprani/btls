@@ -6,8 +6,8 @@ CVehModelDataNominal::CVehModelDataNominal(CConfigDataCore& config, CVehicleClas
 	, m_pNominalVehicle(nullptr)
 {
 	// MAGIC NUMBER = bias of 1.0
-	m_KernelAS 	= KernelParams(1.0,0.05);
 	m_KernelAW 	= KernelParams(1.0,0.05);
+	m_KernelAS 	= KernelParams(1.0,0.05);
 
 	makeNominalVehicle();
 	ReadDataIn();
@@ -18,11 +18,11 @@ CVehModelDataNominal::CVehModelDataNominal(CConfigDataCore& config, CVehicleClas
 	, m_pNominalVehicle(nullptr)
 {
 	// MAGIC NUMBER = bias of 1.0
-	m_KernelAS 	= KernelParams(1.0,0.05);
 	m_KernelAW 	= KernelParams(1.0,0.05);
+	m_KernelAS 	= KernelParams(1.0,0.05);
 
-	m_KernelAS.Scale = vCOV.at(0);
-	m_KernelAW.Scale = vCOV.at(1);
+	m_KernelAW.Scale = vCOV.at(0);
+	m_KernelAS.Scale = vCOV.at(1);
 
 	assignNominalVehicle(pVeh);
 }
@@ -61,19 +61,19 @@ void CVehModelDataNominal::readNominalVehicle()
 	{
 		std::string line;
 		
-		// First line has the COVs (can be zero)
+		// First line has the COVs for axle weight and axle spacing (can be zero)
 		m_CSV.getline(line);
-		m_KernelAS.Scale = m_CSV.stringToDouble(m_CSV.getfield(0));
-		m_KernelAW.Scale = m_CSV.stringToDouble(m_CSV.getfield(1));
+		m_KernelAW.Scale = m_CSV.stringToDouble(m_CSV.getfield(0));
+		m_KernelAS.Scale = m_CSV.stringToDouble(m_CSV.getfield(1));
 
-		// Following lines have the axle spacings and weights
+		// Following lines have the axle weight (kN) and spacing (m)
 		unsigned int i = 0;
-		std::vector<double> vAS;
 		std::vector<double> vAW;
+		std::vector<double> vAS;
 		while(m_CSV.getline(line))
 		{
-			vAS.push_back(m_CSV.stringToDouble(m_CSV.getfield(0)));
-			vAW.push_back(m_CSV.stringToDouble(m_CSV.getfield(1)));
+			vAW.push_back(m_CSV.stringToDouble(m_CSV.getfield(0)));
+			vAS.push_back(m_CSV.stringToDouble(m_CSV.getfield(1)));
 			i++;
 		}
 		m_pNominalVehicle->setNoAxles(i);
@@ -104,7 +104,7 @@ void CVehModelDataNominal::makeNominalVehicle()
 	m_pNominalVehicle = std::make_shared<CVehicle>();
 }
 
-void CVehModelDataNominal::getKernels(KernelParams& AS, KernelParams& AW)
+void CVehModelDataNominal::getKernels(KernelParams& AW, KernelParams& AS)
 {
 	AW = m_KernelAW;
 	AS = m_KernelAS;

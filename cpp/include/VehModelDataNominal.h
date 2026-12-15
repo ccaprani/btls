@@ -29,6 +29,8 @@ class CVehModelDataNominal : public CVehicleModelData
 public:
     /**
      * @brief File-backed constructor — reads the nominal vehicle from disk.
+     * The first row gives the spreads for axle weight and spacing.
+     * Each subsequent row gives axle weight (kN) and spacing (m).
      */
     CVehModelDataNominal(CConfigDataCore& config, CVehicleClassification_sp pVC, CLaneFlowComposition lfc);
 
@@ -39,7 +41,7 @@ public:
      * @param[in] pVC    Vehicle classifier.
      * @param[in] lfc    Lane flow composition.
      * @param[in] pVeh   Nominal vehicle.
-     * @param[in] vCOV   Coefficient-of-variation per randomised field.
+     * @param[in] vCOV   Relative spreads for axle weight and spacing, in that order.
      */
     CVehModelDataNominal(CConfigDataCore& config, CVehicleClassification_sp pVC, CLaneFlowComposition lfc, CVehicle_sp pVeh, std::vector<double> vCOV);
 	virtual ~CVehModelDataNominal();
