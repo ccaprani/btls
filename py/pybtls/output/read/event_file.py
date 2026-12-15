@@ -29,7 +29,7 @@ def read_event_file(
     Returns
     -------
     pd.DataFrame\n
-        One row per effect, with its vehicles in the Trucks column.
+        One row per effect, with its vehicles in the Vehicles column.
 
     Raises
     ------
@@ -78,8 +78,8 @@ def read_event_file(
         "Time",
         "Position on Bridge",
         "No. Vehicles",
-        "Trucks",
-    ]  # The "Position on Bridge" means the distance of the first axle of the first truck on the bridge relative to the bridge datum, at the time of the crossing event maximum effect being reached.
+        "Vehicles",
+    ]  # The "Position on Bridge" means the distance of the first axle of the first vehicle on the bridge relative to the bridge datum, at the time of the crossing event maximum effect being reached.
 
     if not data_rows:
         return pd.DataFrame(columns=column_ids)
@@ -95,6 +95,5 @@ def read_event_file(
     return_data["Time"] = return_data["Time"].astype(float)
     return_data["Position on Bridge"] = return_data["Position on Bridge"].astype(float)
     return_data["No. Vehicles"] = return_data["No. Vehicles"].astype(int)
-    # return_data["Trucks"] keeps unchanged
 
     return return_data
