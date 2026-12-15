@@ -1,0 +1,5 @@
+Use the recorded lane direction for Grave weights
+
+Select the GVW distribution for the actual lane direction. The paired Auxerre test checks five-axle sample means against the two direction-specific mixtures. Remove the comment that said the generator ignored direction.
+
+Based directly on main at `da7137a`.
