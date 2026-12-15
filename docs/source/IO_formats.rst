@@ -5,6 +5,20 @@ IO Formats
 This section gives the commonly used input and output format information for *PyBTLS*. 
 Note that the information is also included in the docstrings of relevant classes and functions or the BTLS manual. 
 
+Reading earlier results
+-----------------------
+
+Use ``No. Vehicles`` in place of ``No. Trucks`` for time histories, all events,
+fatigue events, block maximum vehicle files and POT vehicle and summary
+files. This count includes cars. Traffic and event statistics still report
+truck counts separately.
+
+The interval and cumulative event statistics readers now include ``Min`` and
+``Max``. Re-read the original files if you used the earlier readers, which
+assigned the wrong headings to the columns from the minimum onwards.
+In traffic DataFrames, ``Day`` and ``Year`` now follow the BTLS calendar.
+The MON year 2010 corresponds to BTLS year zero.
+
 Built-in influence line map
 ---------------------------
 .. figure:: images/BuiltInILs.png
