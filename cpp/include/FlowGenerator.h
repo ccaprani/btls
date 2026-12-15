@@ -79,14 +79,14 @@ public:
 	 */
 	virtual void prepareNextGen(double time, CVehicle_sp pPrevVeh, CVehicle_sp pNextVeh);
 
-	/// @brief Skip zero-flow blocks before drawing the next vehicle. Return false if the whole cycle has no flow.
-	bool updateBlock(double& time);
-
 	/**
 	 * @brief Record the maximum bridge length for minimum-gap reasoning.
 	 * @param[in] length Bridge length in metres.
 	 */
 	void setMaxBridgeLength(double length);
+
+	/// @brief Skip zero-flow blocks before drawing the next vehicle. Return false if the whole cycle has no flow.
+	bool updateBlock(double& time);
 
 	/// @brief Get the current hour-of-day block index (0-based, within one block cycle).
 	size_t getCurBlock() {return m_CurBlock;};
