@@ -1,0 +1,7 @@
+Apply nominal vehicle spreads to the correct property
+
+Use spacing then weight in COV_list. The default triangular kernel retains fractional half-widths, giving a coefficient of variation equal to the input divided by √6. The normal kernel uses the supplied coefficient directly. Both are tested.
+
+Merge after `fix-congested-gap-cov`.
+
+CI now runs the Python 3.10–3.13 matrix on macos-latest because GitHub rejected the macos-14 runner.
