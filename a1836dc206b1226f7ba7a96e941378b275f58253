@@ -1,0 +1,7 @@
+Carry rainflow residuals across buffer flushes
+
+Keep unclosed reversals until the next flush and finish at zero load. Ignore an exactly zero residual range before rounding. The ASTM example, cutoffs, empty, singleton and flat inputs are covered. Whole-series and per-sample processing agreed for 9,837 short sequences.
+
+Based directly on main at `da7137a`.
+
+CI now runs the Python 3.10–3.13 matrix on macos-latest because GitHub rejected the macos-14 runner.
