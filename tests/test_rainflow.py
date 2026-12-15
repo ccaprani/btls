@@ -52,3 +52,10 @@ def test_cutoff_and_decimal_respected():
     # 1.6 is rounded up to 2; 0.8 is rounded up to 1, which the cutoff of 2 removes
     out = _count([[0.0, 1.6, 0.0, 0.8, 0.0]], decimal=0, cutoff=2.0)
     assert out == {2.0: 1.0}
+
+
+def test_empty_and_flat_residuals():
+    for series in ([], [0.0], [0.0, 0.0, 0.0]):
+        assert _count([series]) == {}
+    assert _count([[0.0], [0.0]]) == {}
+    assert _count([[10.0]]) == {10.0: 0.5}  # return to zero at the end

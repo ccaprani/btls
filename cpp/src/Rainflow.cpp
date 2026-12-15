@@ -144,7 +144,8 @@ std::vector<CRainflow::ExtractCycleOut> CRainflow::extractCycles(bool bCloseResi
 		// End of data: count each remaining range as a half cycle
 		while (points.size() > 1)
 		{
-			cycles.push_back(formatOutput(points[0], points[1], 0.5));
+			if (points[0] != points[1])
+				cycles.push_back(formatOutput(points[0], points[1], 0.5));
 			points.pop_front();
 		}
 		residualOut.clear();
