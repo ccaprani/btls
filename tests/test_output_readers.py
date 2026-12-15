@@ -326,3 +326,85 @@ def test_read_data_parses_event_vehicles_in_the_configured_format(
     assert [t.get_gvw() for t in trucks] == pytest.approx(
         [v.get_gvw() for v in vehicles], abs=0.01
     )
+
+
+# This complete MON record has five whitespace-separated fields, like an effect.
+MON_VEHICLE = "        115102010102030000 2 2 2300010014500101000110001050012000    0"
+EFFECT = "        1     500.0          100.0     10.00   1"
+
+
+@pytest.mark.parametrize("reader", [read_BM_All, read_BM_V, read_POT_V])
+def test_read_event_file_five_field_vehicle(tmp_path, reader):
+    path = tmp_path / "events.txt"
+    path.write_text(
+        f"1\n{EFFECT}\n{MON_VEHICLE}\n2 400.0 99.0 8.0 0\n2\n{EFFECT}\n{MON_VEHICLE}\n"
+    )
+    df = reader(path, file_format=4)
+    assert df["Index"].tolist() == [1, 1, 2]
+    assert df["Effect"].tolist() == [1, 2, 1]
+    assert [len(vehicles) for vehicles in df["Trucks"]] == [1, 0, 1]
+    assert df["Trucks"].iloc[0][0].get_no_axles() == 2
+
+
+@pytest.mark.parametrize("record", ["", MON_VEHICLE[:-1], "2\n", EFFECT])
+def test_read_event_file_truncated_vehicle(tmp_path, record):
+    path = tmp_path / "events.txt"
+    path.write_text(f"1\n{EFFECT}\n{record}")
+    with pytest.raises(ValueError, match="Truncated vehicle"):
+        read_event_file(path, file_format=4)
+
+
+@pytest.mark.parametrize("file_format", [1, 2, 3, 4])
+def test_read_data_keeps_original_vehicle_format(tmp_path, file_format):
+    vehicles = pb.garage.read_garage_file(garage_path=GARAGE, garage_format=4)[:1]
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    path = run_dir / "BM_V_20_All.txt"
+    pb.garage.write_garage_file(vehicles, path, file_format)
+    path.write_text(f"1\n{EFFECT}\n" + path.read_text())
+
+    config = pb.OutputConfig()
+    config.set_vehicle_file_output(vehicle_file_format=file_format)
+    config.set_BM_output(write_mixed=True)
+    output = _OutputManager(tmp_path, "run", config)
+    config.set_vehicle_file_output(vehicle_file_format=1 if file_format == 4 else 4)
+    df = output.read_data("BM_by_mixed")[path.stem]
+    vehicle = df["Trucks"].iloc[0][0]
+    assert vehicle.get_no_axles() == vehicles[0].get_no_axles()
+    assert vehicle.get_gvw() == pytest.approx(vehicles[0].get_gvw(), abs=0.5)
+
+
+def test_read_TS_legacy_axle_counts(tmp_path):
+    path = tmp_path / "FlowData_1_1.txt"
+    path.write_text(
+        "Hour #Vehicles #Trucks #Cars 2-Axles 3-Axles 4-Axles 5-Axles\n"
+        "1 10 5 5 2 1 1 1\n"
+    )
+    df = read_TS(path)
+    assert df.columns[4:].tolist() == ["2-Axles", "3-Axles", "4-Axles", "5-Axles"]
+    assert df.iloc[0, 4:].tolist() == [2, 1, 1, 1]
+
+
+@pytest.mark.parametrize("data,start_line", [("", 1), ("1\t0\t0\t\n", 2)])
+def test_read_POT_C_empty_window(tmp_path, data, start_line):
+    path = tmp_path / "PT_C_20.txt"
+    path.write_text("Block\tLE 1\tLE 2\t\n" + data)
+    df = read_POT_C(path, start_line=start_line)
+    assert df.empty
+    assert df.columns.tolist() == ["Block", "Effect 1", "Effect 2"]
+
+
+def test_vehicle_dataframe_dates():
+    vehicle = pb.Vehicle(no_axles=2)
+    vehicle.set_axle_weights([50.0, 60.0])
+    vehicle.set_axle_spacings([4.0, 0.0])
+    vehicle.set_axle_widths([2.0, 2.0])
+    time = (2 * 250 + 3 * 25 + 16) * 86400 + 12.5
+    vehicle.set_time(time)
+    assert vehicle._get_all_properties()[1:4] == (17, 4, 2)
+    df = pb.utils.vehicle_list_to_df([vehicle])
+    assert df.columns[:4].tolist() == ["Head", "Year", "Month", "Day"]
+    assert df.loc[0, ["Year", "Month", "Day"]].tolist() == [2, 4, 17]
+    restored = pb.utils.df_to_vehicle_list(df[df.columns[::-1]])[0]
+    assert restored.get_time() == time
+    assert restored._get_all_properties()[1:4] == (17, 4, 2)
