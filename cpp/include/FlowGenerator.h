@@ -59,18 +59,14 @@ public:
 	virtual ~CFlowGenerator();
 
 	/**
-	 * @brief Generate the next vehicle's gap and speed.
-	 *
-	 * Calls the subclass's GenerateGap() and GenerateSpeed() hooks,
-	 * clamping the gap to @c m_MinGap. Returns the combined gap as a
-	 * scalar for the lane to add to the current arrival time.
+	 * @brief Generate the next gap subject to the minimum separation.
 	 *
 	 * @return Gap in seconds.
 	 */
 	double Generate();
 
 	/**
-	 * @brief Refresh the minimum-gap constraint from the previous and next vehicles.
+	 * @brief Set the next vehicle's speed and the remaining minimum gap.
 	 *
 	 * Called by the lane before each Generate() so the generator can
 	 * honour car-following: the next vehicle's speed and length plus
@@ -89,8 +85,8 @@ public:
 	 */
 	void setMaxBridgeLength(double length);
 
-	/// @brief Advance @c m_CurBlock when @p time crosses a block boundary.
-	void updateBlock(double time);
+	/// @brief Skip zero-flow blocks before drawing the next vehicle. Return false if the whole cycle has no flow.
+	bool updateBlock(double& time);
 
 	/// @brief Get the current hour-of-day block index (0-based, within one block cycle).
 	size_t getCurBlock() {return m_CurBlock;};

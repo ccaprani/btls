@@ -91,14 +91,22 @@ void CLaneGenTraffic::initLane(CFlowModelData_sp pFlowModelData)
 CVehicle_sp CLaneGenTraffic::GetNextVehicle()
 {
 	CVehicle_sp pVeh = m_pNextVeh;	// temp store
-	GenNextArrival();				// prepare next vehicle	
+	if (pVeh != nullptr)
+		GenNextArrival();
 	return pVeh;					// send out last vehicle
 }
 
 
 void CLaneGenTraffic::GenNextArrival()
 {
-	m_pFlowGen->updateBlock(m_NextArrivalTime);
+	if (!m_pFlowGen->updateBlock(m_NextArrivalTime))
+	{
+		// No flow in any block of the cycle.
+		m_pNextVeh = nullptr;
+		m_NextArrivalTime = 1e300;
+		return;
+	}
+
 	GenNextVehicle();
 	GenNextTime();
 	m_pNextVeh->setTime(m_NextArrivalTime); // update with new arrival time	

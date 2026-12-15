@@ -103,3 +103,64 @@ def test_congested_gap_std_scales_with_mean_gap(spacing_m):
     headways = np.diff([v.get_time() for v in vehicles])
 
     assert headways.std() == pytest.approx(cov * mean_gap, rel=0.1)
+
+
+def _flow_lane(headway, trucks, start=0.0):
+    lfc = pb.LaneFlowComposition(lane_index=1, lane_dir=1)
+    lfc.assign_lane_data(
+        hourly_truck_flow=trucks,
+        hourly_car_flow=[0] * 24,
+        hourly_speed_mean=[250] * 24,
+        hourly_speed_std=[10] * 24,
+        hourly_truck_composition=[
+            [0, 0, 0, 100] if flow else [100, 0, 0, 0] for flow in trucks
+        ],
+    )
+    traffic = pb.TrafficGenerator(no_lane=1)
+    traffic.add_lane(
+        vehicle_gen=pb.VehicleGenGrave(traffic_site="Auxerre"),
+        headway_gen=headway,
+        lfc=lfc,
+    )
+    traffic.set_start_time(start)
+    libbtls.seed(7)
+    return traffic._get_traffic_generator(20.0)[0]
+
+
+@pytest.mark.parametrize("headway", [pb.HeadwayGenFreeflow, pb.HeadwayGenHeDS])
+def test_headway_crossing_zero_flow_hour(headway):
+    # The first draw must cross the hour, even if the following hour has no flow.
+    start = 3599.99
+    control = _flow_lane(headway(), [60] * 24, start)
+    lane = _flow_lane(headway(), [60, 0] + [60] * 22, start)
+    first = lane.getNextVehicle()
+    assert first.get_time() == control.getNextArrivalTime()
+    assert 3600 < first.get_time() < 7200
+
+    # Only the next draw waits for flow to resume.
+    second = lane.getNextVehicle()
+    assert 7200 < second.get_time() < 10800
+    assert second.get_no_axles() == 5
+
+
+@pytest.mark.parametrize("headway", [pb.HeadwayGenFreeflow, pb.HeadwayGenHeDS])
+def test_zero_flow_across_midnight(headway):
+    lane = _flow_lane(headway(), [0, 60] + [0] * 22, start=23 * 3600.0)
+    vehicle = lane.getNextVehicle()
+    assert 25 * 3600 < vehicle.get_time() < 26 * 3600
+    assert vehicle.get_no_axles() == 5
+
+    closed = _flow_lane(headway(), [0] * 24)
+    assert closed.getNextVehicle() is None
+    assert closed.getNextArrivalTime() > vehicle.get_time()
+
+
+def test_zero_flow_leaves_fixed_headways_unchanged():
+    constant = pb.HeadwayGenConstant(constant_speed=36.0, constant_gap=10.0)
+    assert _flow_lane(constant, [0] * 24).getNextArrivalTime() == pytest.approx(10.0)
+
+    congested = pb.HeadwayGenCongested(
+        congested_spacing=20.0, congested_speed=36.0, congested_gap_coef_var=0.0
+    )
+    vehicle = _flow_lane(congested, [0] * 24).getNextVehicle()
+    assert vehicle.get_time() == pytest.approx((20.0 + vehicle.get_length()) / 10.0)

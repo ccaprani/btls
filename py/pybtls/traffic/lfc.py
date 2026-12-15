@@ -183,8 +183,9 @@ class LaneFlowComposition:
 
         self._hourly_truck_flow = hourly_truck_flow
         for i in range(self._no_block):
+            total = hourly_car_flow[i] + hourly_truck_flow[i]
             self._hourly_car_percentage[i] = (
-                hourly_car_flow[i] / (hourly_car_flow[i] + hourly_truck_flow[i]) * 100
+                hourly_car_flow[i] / total * 100 if total else 0.0
             )
 
         self._flow_assigned = True
