@@ -390,29 +390,24 @@ class Simulation:
                 )
             lane_for_calc = [lane_list[i - 1] for i in active_lane]
 
-        bridge_time = current_time  # last arrival put on the bridge
         while current_time <= end_time:
             lane_for_calc = sorted(lane_for_calc, key=lambda t: t.getNextArrivalTime())
 
             next_arrival_time = lane_for_calc[0].getNextArrivalTime()
             vehicle = lane_for_calc[0].getNextVehicle()
 
-            if (
-                vehicle is None or vehicle.get_time() > end_time
-            ):  # This is to skip the empty (NoneType) vehicle at the end of Read&Sim
+            if vehicle is None or vehicle.get_time() > end_time:
                 break
 
             vehicle_buffer.addVehicle(vehicle)
             if isinstance(bridge, Bridge):
                 if vehicle.get_gvw() > int(min_gvw):  # BTLS requires in size_t kN
-                    load_calc.update(next_arrival_time, bridge_time)
+                    load_calc.update(next_arrival_time, current_time)
                     load_calc.addVehicle(vehicle)
-                    bridge_time = next_arrival_time
-
-            current_time = vehicle.get_time()
+                    current_time = next_arrival_time
 
             if track_progress:
-                if current_time > 86400 * (current_day + 1):
+                if vehicle.get_time() > 86400 * (current_day + 1):
                     current_day += 1
                     sim_progress_print += "\t" + str(current_day)
                     if current_day % 10 == 0:
@@ -420,7 +415,7 @@ class Simulation:
                         sim_progress_print = ""
 
         if isinstance(bridge, Bridge):
-            load_calc.update(1e300, bridge_time)  # MAGIC NUMBER - very big time
+            load_calc.update(1e300, current_time)  # MAGIC NUMBER - very big time
             load_calc.finish()
 
         vehicle_buffer.flushBuffer()

@@ -102,9 +102,6 @@ void doSimulation(CVehicleClassification_sp pVC, std::vector<CBridge_sp> vBridge
 	//size_t nLanes = vLanes.size();
 	double curTime = SimStartTime;
 	//double nextTime = 0.0;
-	// bridges are only updated to the arrivals of vehicles put on them;
-	// bridgeTime is the last such arrival
-	double bridgeTime = SimStartTime;
 	int curDay = (int)(SimStartTime/86400);
 	
 	std::cout << "Starting simulation..." << std::endl;
@@ -134,18 +131,16 @@ void doSimulation(CVehicleClassification_sp pVC, std::vector<CBridge_sp> vBridge
 			for (size_t i = 0; i < vBridges.size(); i++)
 			{
 				// update each bridge until the next vehicle comes on
-				vBridges[i]->Update(NextArrivalTime, bridgeTime);
+				vBridges[i]->Update(NextArrivalTime, curTime);
 				// Add the next vehicle to the bridge, if it is not a car
 				vBridges[i]->AddVehicle(pVeh);
 			}
-			bridgeTime = NextArrivalTime;
+			// Only vehicles added to the bridge advance the calculation.
+			curTime = NextArrivalTime;
 		}
 
-		// update the current time to that of the vehicle just added
-		curTime = pVeh->getTime();
-
 		// Keep informing the user
-		if (curTime > (double)(86400)*(curDay + 1))
+		if (pVeh->getTime() > (double)(86400)*(curDay + 1))
 		{
 			curDay += 1;
 			std::cout << curDay;
@@ -159,7 +154,7 @@ void doSimulation(CVehicleClassification_sp pVC, std::vector<CBridge_sp> vBridge
 		for(unsigned int i = 0; i < vBridges.size(); i++)
 		{
 			// run each bridge on until the last vehicles have crossed
-			vBridges[i]->Update(1e300, bridgeTime);	// MAGIC NUMBER - very big time
+			vBridges[i]->Update(1e300, curTime);	// MAGIC NUMBER - very big time
 			vBridges[i]->Finish();
 		}
 	}
