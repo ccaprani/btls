@@ -16,7 +16,7 @@ def read_event_file(
     Parameters
     ----------
     file_path : Path\n
-        The path to the effect interval statistics data file.\n
+        The path to the BM or POT event file.\n
     file_format : Literal[1,2,3,4], optional\n
         Default is 1 (CASTOR format), which earlier versions always assumed.\n
         The format the vehicle lines were written in, i.e. the
@@ -29,27 +29,46 @@ def read_event_file(
     Returns
     -------
     pd.DataFrame\n
-        The effect interval statistics data.
+        One row per effect, with its vehicles in the Trucks column.
+
+    Raises
+    ------
+    ValueError
+        If an effect record is invalid or a vehicle record is truncated.
     """
 
-    # Read data
+    # CASTOR, BEDIT and DITIS pad to the maximum axle count. MON has
+    # a 50-character header followed by ten characters per axle.
+    record_width = {1: 77, 2: 152, 3: 214, 4: 50}[file_format]
     data_rows = []
 
     with open(file_path, "r") as file:
+        index = None
         for line in file:
-            if " " not in line:
-                index = line.strip()
+            fields = line.split()
+            if len(fields) == 1:
+                index = fields[0]
                 continue
 
-            split_line = line.strip().split()  # Split by spaces or tabs
+            if index is None or len(fields) != 5 or not fields[-1].isdigit():
+                raise ValueError(f"Invalid effect record in {file_path}: {line!r}")
 
-            if len(split_line) == 5:
-                data_rows.append([index] + split_line + [[]])
-
-            else:
-                vehicle = Vehicle(0)  # 0 does not matter, just to get the class
-                vehicle._create(line.rstrip("\n"), file_format)
-                data_rows[-1][-1].append(vehicle)
+            # Fixed-width vehicle records can also split into five fields.
+            # The last field of the effect gives the number of records to read.
+            vehicles = []
+            for _ in range(int(fields[-1])):
+                record = next(file, "").rstrip("\n")
+                width = record_width
+                if file_format == 4 and len(record) >= width:
+                    width += 10 * int(record[26:28])
+                if len(record) < width:
+                    raise ValueError(
+                        f"Truncated vehicle record in {file_path}, event {index}"
+                    )
+                vehicle = Vehicle(0)
+                vehicle._create(record, file_format)
+                vehicles.append(vehicle)
+            data_rows.append([index] + fields + [vehicles])
 
     # Set column ids
     column_ids = [
