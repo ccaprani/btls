@@ -137,7 +137,10 @@ After the parallel run, each chunk returns its own:
   when chunks are ≥ 1 day and blocks are also ≥ 1 day), take the
   per-load-effect maximum across the two partial blocks.  For coincident
   output, keep the entire row for the largest absolute maximum of each
-  effect, taking the later observation on a tie.
+  effect, taking the later observation on a tie.  Ignore missing values
+  unless every row is missing.  The files round to three decimal places,
+  so distinct maxima can appear equal.  Keep whole blocks in one chunk
+  when the exact choice of observation matters.
 * **Running statistics** — online-moment accumulators (mean, M2, M3,
   M4) can be combined across chunks using the parallel version of
   Welford's algorithm.  See the ``CEventStatistics`` accumulator in
