@@ -1,0 +1,7 @@
+Scale congested gap variability by the mean gap
+
+Use the specified coefficient of variation times the mean gap as the normal standard deviation. Verify the sampled headway spread at two different spacings.
+
+Merge after `fix-grave-gvw-direction`.
+
+CI now runs the Python 3.10–3.13 matrix on macos-latest because GitHub rejected the macos-14 runner.
