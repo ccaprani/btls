@@ -1,0 +1,7 @@
+Record coincident load effects at CPU mixed block maxima
+
+Set write_coincident=True on set_BM_output and read BM_coincident. Each row contains the signed largest-magnitude value, its time and all effects at that observation. Later ties win. Empty blocks use nan, while observed zero retains its time. The replay tutorial reads the available files and the parallel guide explains rounding. All four coincident tutorial tables reproduced. CPU PyBTLS only. No GPU output or new standalone setting.
+
+Merge after all 17 fixes at `16386c8`.
+
+CI now runs the Python 3.10–3.13 matrix on macos-latest because GitHub rejected the macos-14 runner.
