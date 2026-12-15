@@ -98,6 +98,7 @@ CVehicle_sp CLaneGenTraffic::GetNextVehicle()
 
 void CLaneGenTraffic::GenNextArrival()
 {
+	m_pFlowGen->updateBlock(m_NextArrivalTime);
 	GenNextVehicle();
 	GenNextTime();
 	m_pNextVeh->setTime(m_NextArrivalTime); // update with new arrival time	

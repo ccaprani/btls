@@ -89,6 +89,9 @@ public:
 	 */
 	void setMaxBridgeLength(double length);
 
+	/// @brief Advance @c m_CurBlock when @p time crosses a block boundary.
+	void updateBlock(double time);
+
 	/// @brief Get the current hour-of-day block index (0-based, within one block cycle).
 	size_t getCurBlock() {return m_CurBlock;};
 
@@ -122,9 +125,6 @@ protected:
 	double m_BufferGapTime;              ///< Additional safety gap in seconds.
 
 private:
-	/// @brief Advance @c m_CurBlock when @p time crosses a block boundary.
-	void updateBlock(double time);
-
 	/// @brief Refresh the exponential-distribution parameters.
 	void updateExponential();
 

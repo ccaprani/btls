@@ -23,12 +23,10 @@ CFlowGenerator::~CFlowGenerator()
 {
 }
 
-void CFlowGenerator::prepareNextGen(double time, CVehicle_sp pPrevVeh, CVehicle_sp pNextVeh)
+void CFlowGenerator::prepareNextGen(double, CVehicle_sp pPrevVeh, CVehicle_sp pNextVeh)
 {
 	m_pPrevVeh = pPrevVeh;
 	m_pNextVeh = pNextVeh;
-
-	updateBlock(time);	
 }
 
 double CFlowGenerator::Generate()

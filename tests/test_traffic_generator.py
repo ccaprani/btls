@@ -38,6 +38,33 @@ def _generate(vehicle_gen, headway_gen, n, seed):
     return [lane.getNextVehicle() for _ in range(n)]
 
 
+@pytest.mark.parametrize("headway", [pb.HeadwayGenFreeflow, pb.HeadwayGenHeDS])
+def test_truck_composition_at_block_change(headway):
+    lfc = pb.LaneFlowComposition(lane_index=1, lane_dir=1)
+    lfc.assign_lane_data(
+        hourly_truck_flow=[60] * 24,
+        hourly_car_flow=[0] * 24,
+        hourly_speed_mean=[250] * 24,
+        hourly_speed_std=[10] * 24,
+        hourly_truck_composition=[[100, 0, 0, 0]] + [[0, 0, 0, 100]] * 23
+    )
+    traffic = pb.TrafficGenerator(no_lane=1)
+    traffic.add_lane(
+        vehicle_gen=pb.VehicleGenGrave(traffic_site="Auxerre"),
+        headway_gen=headway(),
+        lfc=lfc,
+    )
+    traffic.set_start_time(3599.99)
+    libbtls.seed(7)
+    lane = traffic._get_traffic_generator(20.0)[0]
+
+    # The headway crosses the hour. Only the next draw uses the new composition.
+    first = lane.getNextVehicle()
+    assert 3600 < first.get_time() < 7200
+    assert first.get_no_axles() == 2
+    assert lane.getNextVehicle().get_no_axles() == 5
+
+
 @pytest.mark.parametrize("kernel, scale", [({"kernel_type": 0}, 1.0), ({}, 1 / np.sqrt(6))])
 def test_nominal_cov_list_order_is_weight_then_spacing(kernel, scale):
     cov_aw, cov_as = 0.30, 0.01
