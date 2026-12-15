@@ -1,0 +1,5 @@
+Bound the HeDS table lookup
+
+When truck demand exceeds the top band, use the last band for short headways and retain the specified truck rate for the exponential tail. The subprocess test exercises 300 trucks per hour, the warning count and the generated daily total.
+
+Merge after `fix-heds-arrival-rate`.
