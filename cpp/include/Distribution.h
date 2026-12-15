@@ -9,16 +9,15 @@
 #include <random>
 
 /**
- * @brief Process-wide random number generator wrapper.
+ * @brief Process-wide random streams for traffic and vehicle resampling.
  *
- * CRNGWrapper wraps a single static @c std::mt19937 instance shared
- * across the entire BTLS process. Every @ref CDistribution holds a
- * CRNGWrapper by value, but because the underlying generator state is
- * @c static, they all share the same stream.
+ * The two streams have separate engines and normal distribution caches.
+ * Drawing a replacement vehicle therefore leaves the next traffic draw
+ * unchanged.
  *
- * By default the static generator is seeded from @c std::random_device
- * at library-load time (non-reproducible). Calling seed() resets the
- * generator to a deterministic state, enabling reproducible runs and
+ * By default both streams are seeded from @c std::random_device
+ * at library-load time (non-reproducible). Calling seed() resets both
+ * streams to deterministic states, enabling reproducible runs and
  * day-level parallelism (see the Parallelisation Guide in the docs).
  *
  * In multiprocessing contexts (PyBTLS uses the @c spawn start method),
@@ -31,11 +30,21 @@
  */
 class CRNGWrapper
 {
-	static std::mt19937 m_MTgen;                                   ///< Static Mersenne-Twister state shared across the process.
-	static std::uniform_real_distribution<double> m_Uniform;       ///< Static uniform [0,1) distribution.
-	static std::normal_distribution<double> m_Norm;                ///< Static standard-normal distribution.
+	struct Stream
+	{
+		std::mt19937 m_MTgen{std::random_device{}()};
+		std::uniform_real_distribution<double> m_Uniform{0.0, 1.0};
+		std::normal_distribution<double> m_Norm{0.0, 1.0};
+	};
+
+	static Stream m_Traffic;
+	static Stream m_Resampling;
+	Stream* m_pStream = &m_Traffic;
 
 public:
+	/// @brief Select the stream for this generator only.
+	void setResampling(bool bResample) { m_pStream = bResample ? &m_Resampling : &m_Traffic; }
+
 	/// @brief Sample a uniform [0, 1) value.
 	double rand();
 
@@ -43,7 +52,7 @@ public:
 	double norm();
 
 	/**
-	 * @brief Seed the process-wide Mersenne Twister generator.
+	 * @brief Seed both process-wide random streams.
 	 *
 	 * If never called, the generator is seeded from @c std::random_device
 	 * at library load time (non-reproducible). Calling seed() makes
@@ -88,6 +97,9 @@ public:
 	 */
 	CDistribution(double loc, double sc, double sh);
 	virtual ~CDistribution();
+
+	/// @brief Keep replacement draws separate from normal traffic generation.
+	void setResampling(bool bResample) { m_RNG.setResampling(bResample); }
 
 	/// @brief Set the shape parameter.
 	void setShape(double sh);

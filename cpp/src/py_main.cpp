@@ -26,7 +26,7 @@ PYBIND11_MODULE(libbtls, m) {
 	}, "Internal test helper: draw one uniform [0,1) sample from the process-wide RNG.");
 	m.def("seed", &CRNGWrapper::seed,
 		R"(
-		Seed the process-wide random number generator.
+		Seed the process-wide traffic and vehicle resampling streams.
 
 		If never called, the generator is seeded non-deterministically at
 		library load time (the default behaviour). Calling seed() makes all
@@ -629,6 +629,9 @@ PYBIND11_MODULE(libbtls, m) {
 	py::class_<CModelData, CModelData_sp> cmodeldata(m, "_ModelData");
 
 	py::class_<CVehicleGenerator, CGenerator, CVehicleGenerator_sp> cvehiclegenerator(m, "_VehicleGenerator");
+		cvehiclegenerator.def("setGVMLimit", &CVehicleGenerator::setGVMLimit,
+			py::arg("limit"), py::arg("adherenceProbability"), py::arg("adherenceCoV"),
+			py::arg("uptime"), py::arg("tolerance"), py::arg("uncertainty"));
 	py::class_<CVehicleGenNominal, CVehicleGenerator, CVehicleGenNominal_sp> cvehiclegennominal(m, "_VehicleGenNominal");
 		cvehiclegennominal.def(py::init<CVehModelDataNominal_sp>(), py::arg("model_data"));
 	py::class_<CVehicleGenGarage, CVehicleGenerator, CVehicleGenGarage_sp> cvehiclegengarage(m, "_VehicleGenGarage");

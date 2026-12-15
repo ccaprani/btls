@@ -11,6 +11,8 @@ from .headway_generator import (
 )
 from .lfc import LaneFlowComposition
 from ..lib.BTLS import _ConfigData, _TrafficGenerator
+from math import isfinite
+from numbers import Real
 from typing import Union
 
 __all__ = ["TrafficGenerator"]
@@ -125,6 +127,7 @@ class TrafficGenerator:
         self._no_lane_dir_1 = None
         self._no_lane_dir_2 = None
         self._vehicle_classifier = 1
+        self._gvm_limit = None
 
         self._lanes: list[Lane] = [None] * no_lane
 
@@ -138,6 +141,7 @@ class TrafficGenerator:
         attribute_dict["no_lane_dir_2"] = self._no_lane_dir_2
         attribute_dict["vehicle_classifier"] = self._vehicle_classifier
         attribute_dict["lanes"] = self._lanes
+        attribute_dict["gvm_limit"] = self._gvm_limit
 
         return attribute_dict
 
@@ -149,6 +153,7 @@ class TrafficGenerator:
         self._no_lane_dir_2 = attribute_dict["no_lane_dir_2"]
         self._vehicle_classifier = attribute_dict["vehicle_classifier"]
         self._lanes = attribute_dict["lanes"]
+        self._gvm_limit = attribute_dict.get("gvm_limit")
 
     def add_lane(
         self,
@@ -188,6 +193,91 @@ class TrafficGenerator:
 
         if self._lane_count == self._no_lane:
             self._set_lane_properties()
+
+    def set_gvm_limit(
+        self,
+        limit_t: float,
+        *,
+        adherence_probability: float,
+        adherence_cov: float,
+        enforcement_uptime: float,
+        enforcement_tolerance_t: float,
+        enforcement_uncertainty_t: float,
+    ) -> None:
+        """
+        Apply one gross vehicle mass (GVM) limit to every lane and vehicle class.
+
+        Generated traffic is unrestricted by default.
+
+        Parameters
+        ----------
+        limit_t : float
+            Positive posted limit in tonnes, also the mode of the loading threshold.
+        adherence_probability : float
+            Probability (0 to 1) that an operator applies a loading threshold.
+            Zero bypasses the operator check.
+        adherence_cov : float
+            Coefficient of variation of the lognormal loading threshold.
+            Zero fixes the threshold at the posted limit.
+        enforcement_uptime : float
+            Fraction of time enforcement is active (0 to 1). Each candidate
+            encounters enforcement independently.
+        enforcement_tolerance_t : float
+            Excess mass in tonnes at the centre of the normal detection curve.
+        enforcement_uncertainty_t : float
+            Standard deviation of the normal enforcement error in tonnes.
+            Zero gives an exact cutoff above the limit plus tolerance.
+
+        Raises
+        ------
+        TypeError
+            If a parameter is a boolean or is not a real number.
+        ValueError
+            If a parameter is negative or nonfinite, the limit is zero,
+            or the adherence probability or enforcement uptime exceeds one.
+
+        Notes
+        -----
+        Each draw gets a fresh operator response. A cautious operator may
+        reject a legal load. Only dispatched vehicles above the posted limit
+        face detection. With positive uncertainty, the probability of
+        detection is uptime times the standard normal CDF evaluated at
+        (excess mass minus tolerance) divided by uncertainty. At zero
+        tolerance it approaches half the uptime just above the limit.
+
+        BTLS resamples rejected vehicles within the same class before
+        generating the headway. If 10,000 retries fail, vehicle generation
+        raises RuntimeError. Exclude prohibited classes from the traffic mix.
+        """
+        params = {
+            "limit_t": limit_t,
+            "adherence_probability": adherence_probability,
+            "adherence_cov": adherence_cov,
+            "enforcement_uptime": enforcement_uptime,
+            "enforcement_tolerance_t": enforcement_tolerance_t,
+            "enforcement_uncertainty_t": enforcement_uncertainty_t,
+        }
+        for name, value in params.items():
+            if isinstance(value, bool) or not isinstance(value, Real):
+                raise TypeError(f"{name} must be a real number.")
+            if not isfinite(value) or value < 0:
+                raise ValueError(f"{name} must be finite and nonnegative.")
+        if limit_t == 0:
+            raise ValueError("limit_t must be positive.")
+        if adherence_probability > 1:
+            raise ValueError("adherence_probability must be between 0 and 1.")
+        if enforcement_uptime > 1:
+            raise ValueError("enforcement_uptime must be between 0 and 1.")
+
+        kn_per_tonne = 9.81
+        self._gvm_limit = (
+            limit_t * kn_per_tonne,
+            adherence_probability,
+            adherence_cov,
+            enforcement_uptime,
+            enforcement_tolerance_t * kn_per_tonne,
+            enforcement_uncertainty_t * kn_per_tonne,
+        )
 
     def set_start_time(self, start_time: Union[float, list[float]]) -> None:
         """
@@ -245,6 +335,9 @@ class TrafficGenerator:
             vehicle_gen, _ = self._lanes[i].vehicle_gen._get_generator(
                 lfc
             )  # real CVehGenXXX instance
+            if self._gvm_limit is not None:
+                vehicle_gen.setGVMLimit(*self._gvm_limit)
+
             headway_gen, headway_gen_data = self._lanes[i].headway_gen._get_generator(
                 lfc
             )  # real CFowGenXXX instance
