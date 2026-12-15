@@ -1,0 +1,5 @@
+Read event vehicles and statistics with the correct schema
+
+Use the declared vehicle count and retain the run’s file format even if the caller reuses its configuration. Reject truncated records. Tests cover all four vehicle formats, a five-field MON vehicle, legacy axle headers and empty POT windows. Interval and cumulative statistics expose Min and Max. Vehicle DataFrames keep their public column order and map day and year correctly in both directions. Regenerate old tables from their source files if they contain swapped dates or shifted statistics.
+
+Based directly on main at `da7137a`.
