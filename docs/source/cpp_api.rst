@@ -202,7 +202,7 @@ to avoid duplicate inherited-symbol targets.
 
 .. doxygenclass:: CFlowGenerator
    :project: pybtls
-   :members: Generate, prepareNextGen, setMaxBridgeLength, getCurBlock, GenerateGap, GenerateSpeed, updateProperties, genExponential
+   :members: Generate, updateFlowParams, setMaxBridgeLength, getCurBlock, GenerateGap, GenerateSpeed, updateProperties, genExponential
 
 .. doxygenclass:: CFlowGenHeDS
    :project: pybtls
@@ -278,7 +278,7 @@ concrete subclasses map to the headway models in
 
 .. doxygenclass:: CFlowModelDataHeDS
    :project: pybtls
-   :members: ReadDataIn, GetHeDS, ReadFile_HeDS
+   :members: checkTruckFlow, ReadDataIn, GetHeDS, ReadFile_HeDS
 
 .. doxygenclass:: CFlowModelDataCongested
    :project: pybtls

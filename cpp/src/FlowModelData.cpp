@@ -1,4 +1,8 @@
 #include "FlowModelData.h"
+#include <cmath>
+#include <limits>
+#include <sstream>
+#include <stdexcept>
 
 
 CFlowModelData::CFlowModelData(CConfigDataCore& config, EFlowModel fm, CLaneFlowComposition lfc, const bool bCars)
@@ -48,7 +52,43 @@ void CFlowModelData::getBlockInfo(size_t& sz, size_t& n) const
 CFlowModelDataHeDS::CFlowModelDataHeDS(CConfigDataCore& config, CLaneFlowComposition lfc)
 	: CFlowModelData(config, eFM_HeDS, lfc, false) // Model does not have cars
 {
+	const size_t laneNo = lfc.getGlobalLaneNo() + 1;
+	const double peakFlow = checkTruckFlow(m_vTruckFlow, laneNo);
 	ReadDataIn();
+	if (m_vHeDS.size() <= 3 || m_vHeDS.back().empty())
+		throw std::invalid_argument("No flow intervals in HeDS.csv");
+
+	const double topFlow = m_vHeDS.back()[0];
+	if (peakFlow > topFlow)
+		std::cout << "***Warning: HeDS lane " << laneNo << " exceeds " << topFlow
+			<< " trucks/h. Above this rate, short headways use the " << topFlow
+			<< " trucks/h distribution." << std::endl;
+}
+
+double CFlowModelDataHeDS::checkTruckFlow(const vec& truckFlow, size_t laneNo)
+{
+	constexpr double MAX_TRUCK_FLOW = 250.0;
+	if (truckFlow.empty())
+		throw std::invalid_argument("HeDS requires a truck flow schedule.");
+
+	double peakFlow = 0.0;
+	for (double flow : truckFlow)
+	{
+		if (!std::isfinite(flow))
+			throw std::invalid_argument("HeDS requires a finite truck flow in every time block.");
+		if (flow > peakFlow)
+			peakFlow = flow;
+	}
+
+	if (peakFlow > MAX_TRUCK_FLOW)
+	{
+		std::ostringstream message;
+		message.precision(std::numeric_limits<double>::digits10);
+		message << "HeDS lane " << laneNo << " reaches " << peakFlow
+			<< " trucks/h, exceeding the limit of " << MAX_TRUCK_FLOW << " trucks/h per lane.";
+		throw std::invalid_argument(message.str());
+	}
+	return peakFlow;
 }
 
 CFlowModelDataHeDS::~CFlowModelDataHeDS()

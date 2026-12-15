@@ -28,11 +28,13 @@ __all__ = [
 class HeadwayGenHeDS:
     def __init__(self, **kwargs):
         """
-        The HeadwayGenHeDS instance in Python stores the data for creating a CFlowGenHeDS instance in C++. \n
-        This is for a heavy-vehicle-only traffic. \n
-        Above the highest tabulated Auxerre flow, the short headways use
-        the highest band. The exponential tail still uses the specified
-        hourly truck flow. Car flow does not affect HeDS arrivals.
+        Generate truck headways using the Auxerre HeDS model. Car flow is ignored.
+
+        The table extends to 230 trucks/h per lane. Above 230 and up to
+        250 trucks/h, HeDS warns once per lane and uses the 230 trucks/h
+        distribution for short headways. The exponential tail uses the
+        specified truck flow. A rate above 250 trucks/h in any time block
+        raises ValueError when the lane is added.
         """
 
         self._tag = "HeDS"
@@ -68,6 +70,8 @@ class HeadwayGenHeDS:
             raise ValueError(
                 "Speed data is not included in the LaneFlowComposition instance."
             )
+
+        _FlowModelDataHeDS.checkTruckFlow(lfc._hourly_truck_flow, lfc.lane_index)
 
     def _get_generator(
         self, lfc: _LaneFlowComposition

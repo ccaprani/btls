@@ -637,7 +637,8 @@ PYBIND11_MODULE(libbtls, m) {
 
 	py::class_<CFlowModelData, CModelData, CFlowModelData_sp> cflowmodeldata(m, "_FlowModelData");
 	py::class_<CFlowModelDataHeDS, CFlowModelData, CFlowModelDataHeDS_sp> cflowmodeldataheds(m, "_FlowModelDataHeDS");
-		cflowmodeldataheds.def(py::init<CConfigDataCore&, CLaneFlowComposition>(), py::arg("config"), py::arg("lane_flow_composition"));
+		cflowmodeldataheds.def(py::init<CConfigDataCore&, CLaneFlowComposition>(), py::arg("config"), py::arg("lane_flow_composition"))
+			.def_static("checkTruckFlow", &CFlowModelDataHeDS::checkTruckFlow);
 	py::class_<CFlowModelDataCongested, CFlowModelData, CFlowModelDataCongested_sp> cflowmodeldatacongested(m, "_FlowModelDataCongested");
 		cflowmodeldatacongested.def(py::init<CConfigDataCore&, CLaneFlowComposition>(), py::arg("config"), py::arg("lane_flow_composition"));
 	py::class_<CFlowModelDataPoisson, CFlowModelData, CFlowModelDataPoisson_sp> cflowmodeldatapoisson(m, "_FlowModelDataPoisson");

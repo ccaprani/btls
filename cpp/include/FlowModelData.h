@@ -123,6 +123,9 @@ public:
 	CFlowModelDataHeDS(CConfigDataCore& config, CLaneFlowComposition lfc);
 	virtual ~CFlowModelDataHeDS();
 
+	/// @brief Check the lane schedule and return its peak truck flow in trucks/h.
+	static double checkTruckFlow(const vec& truckFlow, size_t laneNo);
+
 	/// @brief Read the HeDS input file and populate @c m_vHeDS.
 	virtual void ReadDataIn();
 
