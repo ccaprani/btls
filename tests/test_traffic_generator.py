@@ -38,6 +38,26 @@ def _generate(vehicle_gen, headway_gen, n, seed):
     return [lane.getNextVehicle() for _ in range(n)]
 
 
+# COV_list is [COV_axle_spacing, COV_axle_weight]: the C++ kernels used to be
+# handed over in the opposite order.
+@pytest.mark.parametrize("kernel, scale", [({"kernel_type": 0}, 1.0), ({}, 1 / np.sqrt(6))])
+def test_nominal_cov_list_order_is_spacing_then_weight(kernel, scale):
+    cov_as, cov_aw = 0.30, 0.01
+    vehicles = _generate(
+        pb.VehicleGenNominal(
+            nominal_vehicle=_nominal_truck(), COV_list=[cov_as, cov_aw], **kernel
+        ),
+        pb.HeadwayGenFreeflow(),
+        n=3000,
+        seed=11,
+    )
+    spacing = np.array([v.get_axle_spacing(0) for v in vehicles])
+    weight = np.array([v.get_axle_weight(0) for v in vehicles])
+
+    assert spacing.std() / spacing.mean() == pytest.approx(cov_as * scale, rel=0.15)
+    assert weight.std() / weight.mean() == pytest.approx(cov_aw * scale, rel=0.15)
+
+
 # congested_gap_coef_var is a coefficient of variation of the mean gap, not an
 # absolute standard deviation in seconds.
 @pytest.mark.parametrize("spacing_m", [20.0, 40.0])
