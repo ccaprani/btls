@@ -26,6 +26,8 @@ CEventManager::CEventManager(CConfigDataCore& config)
 
 	WRITE_BM	= m_Config.Output.BlockMax.WRITE_BM;
 	WRITE_POT	= m_Config.Output.POT.WRITE_POT;
+	WRITE_CLES	= (WRITE_BM && m_Config.Output.BlockMax.WRITE_BM_COINCIDENT)
+			   || (WRITE_POT && m_Config.Output.POT.WRITE_POT_COINCIDENT);
 	WRITE_STATS = m_Config.Output.Stats.WRITE_STATS;
 
 	DO_FATIGUE_RAINFLOW = m_Config.Output.Fatigue.DO_FATIGUE_RAINFLOW;
@@ -103,6 +105,8 @@ void CEventManager::UpdateEffects(std::vector<double> vEffs, double position, do
 			Eff.setTime(m_CurTime);			// the time at which it occurs
 			Eff.setPosition(position);		// the position of the first axle on the bridge
 			Eff.AddVehicles(m_vVehicles);
+			if(WRITE_CLES)
+				m_CurEvent.setCLEs(vEffs,k);
 		}
 	}
 	

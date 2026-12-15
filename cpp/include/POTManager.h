@@ -15,6 +15,9 @@
  * threshold for that effect. Events above threshold are buffered and
  * written in batches via the inherited COutputManagerBase file machinery.
  *
+ * With @c WRITE_POT_COINCIDENT enabled, each qualifying peak is written
+ * with the original event ID and all load effects at that peak's instant.
+ *
  * In addition to the event stream, the manager optionally maintains a
  * counter file: a running count of how many peaks exceeded each
  * threshold in each time block. Block size is configured via
@@ -85,6 +88,7 @@ private:
 	unsigned int m_CurBlockNo;                        ///< Zero-based index of the current time block.
 	std::vector< std::vector<unsigned int> > m_vCounter;  ///< Per-load-effect, per-block exceedance counts.
 
+	bool WRITE_POT_COINCIDENT;                        ///< Include coincident load effects at qualifying peaks.
 	bool WRITE_POT_COUNTER;                           ///< Enable the counter file output.
 	int  POT_COUNT_SIZE_DAYS;                         ///< Counter block size in days (from config).
 	int  POT_COUNT_SIZE_SECS;                         ///< Counter block size in seconds (derived).

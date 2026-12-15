@@ -23,6 +23,11 @@
  * "mixed" output stream that combines maxima across vehicle counts
  * is optionally maintained when @c WRITE_BM_MIXED is enabled.
  *
+ * When @c WRITE_BM_COINCIDENT is enabled, each mixed block maximum keeps
+ * the values of all load effects at the time it occurred. The coincident
+ * file records these values. For a block with no event of its own, the
+ * file gives @c nan for the time and all load effects.
+ *
  * @see CBlockMaxEvent
  * @see COutputManagerBase
  * @see CEventManager
@@ -94,6 +99,7 @@ private:
 	size_t	BLOCK_SIZE_SECS;                       ///< Block size in seconds (derived).
 	size_t	BLOCK_SIZE_DAYS;                       ///< Block size in days (from config).
 	bool	WRITE_BM_MIXED;                        ///< Enable the mixed-stream output.
+	bool	WRITE_BM_COINCIDENT;                   ///< Enable coincident block-maximum output.
 
 	size_t FILE_FORMAT;                            ///< Output file format tag.
 };

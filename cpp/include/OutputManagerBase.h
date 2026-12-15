@@ -90,6 +90,12 @@ protected:
 	/// @brief Append the current buffer contents to disk. Default-implementation helper.
 	virtual void	WriteBuffer();
 
+	/// @brief Open the coincident load effects file and write its column headings.
+	void OpenCLEFile();
+
+	/// @brief Write all load effects at the peak of effect @p i in this event or block.
+	void WriteCLEs(CEvent& Ev, size_t i);
+
 	/// @brief Open the summary output files (one per load effect) using the configured filestem.
 	void OpenSummaryFiles();
 
@@ -105,7 +111,8 @@ protected:
 	double m_SimStartTime;                      ///< Simulation start time in seconds.
 
 	size_t m_NoLoadEffects;                     ///< Number of load effects tracked.
-	std::ofstream m_OutFile;                    ///< Generic output file stream.
+	std::string m_CoincidentFile;               ///< Coincident load effects filename.
+	std::ofstream m_OutFile;                    ///< Coincident load effects stream.
 	std::vector<std::string>	m_vOutFiles;    ///< Per-load-effect vehicle output paths.
 	std::vector<std::string>	m_vSummaryFiles;///< Per-load-effect summary output paths.
 

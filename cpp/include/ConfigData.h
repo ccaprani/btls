@@ -136,6 +136,7 @@ public:
 			size_t BLOCK_SIZE_DAYS;         ///< Block size in days.
 			size_t BLOCK_SIZE_SECS;         ///< Block size in seconds (derived).
 			size_t WRITE_BM_BUFFER_SIZE;    ///< Buffer size in completed blocks.
+			bool WRITE_BM_COINCIDENT;       ///< Write coincident values for the mixed block maxima.
 		} BlockMax;
 
 		/// @brief Peaks-over-threshold writer configuration.
@@ -148,6 +149,7 @@ public:
 			size_t POT_COUNT_SIZE_DAYS;     ///< Counter block size in days.
 			size_t POT_COUNT_SIZE_SECS;     ///< Counter block size in seconds (derived).
 			size_t WRITE_POT_BUFFER_SIZE;   ///< Buffer size in POT events.
+			bool WRITE_POT_COINCIDENT;      ///< Write coincident values at each peak over threshold.
 		} POT;
 
 		/// @brief Running-statistics writer configuration.
@@ -171,8 +173,8 @@ public:
 
 	} Output = {false, false, 10000, false,
 				{false, 4, "output_traffic.txt", 10000, false},	// VehicleFile_Config
-				{false, false, false, false, 1, 0, 10000},		// BlockMax_Config
-				{false, false, false, false, 1, 0, 10000},		// POT_Config
+				{false, false, false, false, 1, 0, 10000, false},	// BlockMax_Config
+				{false, false, false, false, 1, 0, 10000, false},	// POT_Config
 				{false, false, false, 3600, 10000},				// Stats_Config
 				{false, 3, 0.0, 10000}};						// Fatigue_Config
 

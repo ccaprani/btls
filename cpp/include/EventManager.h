@@ -104,6 +104,8 @@ public:
 	 * each load effect, compares @p vEffs[i] against the current
 	 * maximum/minimum and updates if larger/smaller. Optionally writes
 	 * a row to the time-history output file.
+	 * When coincident output is enabled, each new maximum keeps the values
+	 * of all load effects at that time step.
 	 *
 	 * @param[in] vEffs    Current load-effect values, one per load effect.
 	 * @param[in] position Position of the lead vehicle in metres.
@@ -175,6 +177,7 @@ private:
 	bool	WRITE_FATIGUE_EVENT;             ///< If true, completed events feed the fatigue buffer.
 
 	bool	WRITE_BM;                        ///< Enable block-maxima output.
+	bool	WRITE_CLES;                      ///< Keep coincident load effects at each event peak.
 	bool	WRITE_POT;                       ///< Enable peaks-over-threshold output.
 	bool	WRITE_STATS;                     ///< Enable running-statistics output.
 	bool	DO_FATIGUE_RAINFLOW;             ///< Enable fatigue rainflow counting.

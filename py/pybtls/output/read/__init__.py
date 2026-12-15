@@ -5,9 +5,11 @@ from .traffic_statistics import *
 from .BM_by_no_trucks import *
 from .BM_by_mixed import *
 from .BM_summary import *
+from .BM_coincident import *
 from .POT_vehicle import *
 from .POT_summary import *
 from .POT_counter import *
+from .POT_coincident import *
 from .E_cumulative_statistics import *
 from .E_interval_statistics import *
 from .fatigue_events import *

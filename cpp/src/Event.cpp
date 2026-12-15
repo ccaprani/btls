@@ -62,6 +62,7 @@ void CEvent::reset()
 
 	m_vMaxEffects.clear();
 	m_vMinEffects.clear();
+	m_vCLEs.clear();
 }
 
 //////// THE SETS /////////////
@@ -69,6 +70,13 @@ void CEvent::reset()
 void CEvent::setMaxEffect(CEffect Eff, size_t i)
 {
 	m_vMaxEffects[i] = Eff;
+}
+
+void CEvent::setCLEs(const std::vector<double>& vEffs, size_t i)
+{
+	if(m_vCLEs.empty())
+		m_vCLEs.resize(m_NoEffects);
+	m_vCLEs.at(i) = vEffs;
 }
 
 void CEvent::setMinEffect(CEffect Eff, size_t i)
@@ -143,6 +151,12 @@ CEffect& CEvent::getMaxEffect(size_t effNo)
 		std::cout << "***Error: cannot return effect no. " << effNo << std::endl;
 		return m_vMaxEffects[0];
 	}
+}
+
+const std::vector<double>& CEvent::getCLEs(size_t effNo) const
+{
+	static const std::vector<double> empty;
+	return m_vCLEs.empty() ? empty : m_vCLEs.at(effNo);
 }
 
 CEffect& CEvent::getMinEffect(size_t effNo)

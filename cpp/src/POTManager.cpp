@@ -7,6 +7,7 @@ CPOTManager::CPOTManager(CConfigDataCore& config) : COutputManagerBase("PT")
 	WRITE_VEHICLES		= config.Output.POT.WRITE_POT_VEHICLES;
 	WRITE_SUMMARY		= config.Output.POT.WRITE_POT_SUMMARY;
 
+	WRITE_POT_COINCIDENT = config.Output.POT.WRITE_POT_COINCIDENT;
 	WRITE_POT_COUNTER	= config.Output.POT.WRITE_POT_COUNTER;
 	POT_COUNT_SIZE_DAYS	= config.Output.POT.POT_COUNT_SIZE_DAYS;
 	POT_COUNT_SIZE_SECS	= config.Output.POT.POT_COUNT_SIZE_SECS;
@@ -41,6 +42,9 @@ void CPOTManager::Initialize(double BridgeLength, std::vector<double> vThreshold
 
 	if(WRITE_POT_COUNTER)
 		OpenCounterFile();
+
+	if(WRITE_POT_COINCIDENT)
+		OpenCLEFile();
 }
 
 void CPOTManager::Update(CEvent curEvent)
@@ -57,7 +61,10 @@ void CPOTManager::Update(CEvent curEvent)
 		{	
 			if(curEvent.getMaxEffect(i).getValue() > m_vThreshold.at(i))
 			{
-				m_vEvents.at(i).push_back(curEvent);
+				if(WRITE_POT_COINCIDENT)
+					WriteCLEs(curEvent,i);
+				if(WRITE_SUMMARY || WRITE_VEHICLES)
+					m_vEvents.at(i).push_back(curEvent);
 				if(WRITE_POT_COUNTER)
 					m_vCounter.back().at(i)++;
 			}
