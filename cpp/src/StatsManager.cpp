@@ -43,7 +43,8 @@ void CStatsManager::Update(CEvent curEvent)
 {
 	m_CurTime = curEvent.getStartTime();
 	
-	if( m_CurTime - m_SimStartTime > (double)(m_CurIntervalNo)*WRITE_SS_INTERVAL_SIZE && WRITE_SS_INTERVALS )
+	while( WRITE_SS_INTERVALS && WRITE_SS_INTERVAL_SIZE > 0 &&
+		m_CurTime - m_SimStartTime > (double)(m_CurIntervalNo)*WRITE_SS_INTERVAL_SIZE )
 		CheckBuffer(false);	// at the end of a block
 
 	if(curEvent.getNoVehicles() > 0)
@@ -62,15 +63,23 @@ void CStatsManager::Update(CEvent curEvent)
 
 void CStatsManager::CheckBuffer(bool bForceOutput)
 {
-	if(m_vIntStatsBuffer.size() == WRITE_BUFFER_SIZE || bForceOutput)
-		WriteBuffer();
+	if(WRITE_SS_INTERVALS && !m_vIntervalStats.empty())
+	{
+		// Only a later event can establish an empty interval.
+		if(!bForceOutput || m_vIntervalStats.front().m_N > 0)
+			m_vIntStatsBuffer.push_back(m_vIntervalStats);
 
-	if(bForceOutput && WRITE_SS_CUMULATIVE)
-		WriteCumulativeFile();
-	
-	// store data and update for next interval
-	m_vIntStatsBuffer.push_back(m_vIntervalStats);
-	
+		if(m_vIntStatsBuffer.size() >= WRITE_BUFFER_SIZE || bForceOutput)
+			WriteBuffer();
+	}
+
+	if(bForceOutput)
+	{
+		if(WRITE_SS_CUMULATIVE)
+			WriteCumulativeFile();
+		return;
+	}
+
 	m_CurIntervalNo++;
 
 	m_vIntervalStats.clear();
