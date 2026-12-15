@@ -1,0 +1,7 @@
+Label event counts as No. Vehicles
+
+Update consumers of time history, all events, fatigue events, BM vehicle files and POT vehicle and summary files to use No. Vehicles. The count includes cars. Traffic and event statistics retain genuine No. Trucks columns. The I/O guide explains migration. Rerun the seeded 25-day generation example and the single-vehicle tutorial using the current plotting API.
+
+Merge after `fix-output-readers`.
+
+CI now runs the Python 3.10–3.13 matrix on macos-latest because GitHub rejected the macos-14 runner.
