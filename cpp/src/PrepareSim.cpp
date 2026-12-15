@@ -1,5 +1,4 @@
 #include "PrepareSim.h"
-#include "TimeUnits.h"
 
 
 void preamble() 
@@ -30,7 +29,7 @@ std::vector<CBridge_sp> PrepareBridges()
 void GetGeneratorLanes(CVehicleClassification_sp pVC, std::vector<CLane_sp>& vpLanes, const double& StartTime, double& EndTime)
 {
 	// Useful debugging tool - set start time higher
-	EndTime = (double)(CConfigData::get().Gen.NO_DAYS) * TimeUnits::SECS_PER_DAY;
+	EndTime = (double)(CConfigData::get().Gen.NO_DAYS)*24*3600;
 	
 	CLaneFlowData LaneFlowData(CConfigData::get()); 
 	LaneFlowData.ReadDataIn();
@@ -103,7 +102,7 @@ void doSimulation(CVehicleClassification_sp pVC, std::vector<CBridge_sp> vBridge
 	//size_t nLanes = vLanes.size();
 	double curTime = SimStartTime;
 	//double nextTime = 0.0;
-	int curDay = (int)(SimStartTime / TimeUnits::SECS_PER_DAY);
+	int curDay = (int)(SimStartTime/86400);
 	
 	std::cout << "Starting simulation..." << std::endl;
 	std::cout << "Day complete..." << std::endl;
@@ -141,7 +140,7 @@ void doSimulation(CVehicleClassification_sp pVC, std::vector<CBridge_sp> vBridge
 			curTime = SimEndTime + 1.0;
 
 		// Keep informing the user
-		if (curTime > (double)TimeUnits::SECS_PER_DAY * (curDay + 1))
+		if (curTime > (double)(86400)*(curDay + 1))
 		{
 			curDay += 1;
 			std::cout << curDay;

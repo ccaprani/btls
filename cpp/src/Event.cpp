@@ -260,9 +260,9 @@ std::string CEvent::getTimeStr()
 	int Hour	= (int)(temp/(double)(SECS_PER_HOUR));
 	
 	temp		= temp - Hour * SECS_PER_HOUR;					
-	int Min		= (int)(temp/(double)(SECS_PER_MIN));
+	int Min		= (int)(temp/(double)(MINS_PER_HOUR));
 	
-	temp		= temp - Min * SECS_PER_MIN;
+	temp		= temp - Min * MINS_PER_HOUR;						
 	int Sec		= (int)(temp);
 
 	Day += 1;

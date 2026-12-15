@@ -1,5 +1,4 @@
 #include "VehicleTrafficFile.h"
-#include "TimeUnits.h"
 
 
 CVehicleTrafficFile::CVehicleTrafficFile(CVehicleClassification_sp pVC, 
@@ -79,7 +78,7 @@ void CVehicleTrafficFile::SetSpeed()
 			speed /= m_NoVehs;
 		}
 		else
-			speed = m_ConstSpeed / TimeUnits::KPH_PER_MPS; // km/h to m/s
+			speed = m_ConstSpeed/3.6; // km/h to m/s
 		
 		for(unsigned int i = 0; i < m_NoVehs; ++i)
 			m_vVehicles.at(i)->setVelocity(speed);
@@ -133,7 +132,7 @@ void CVehicleTrafficFile::UpdateProperties()
 	{
 		m_Starttime = m_vVehicles.front()->getTime();
 		m_Endtime = m_vVehicles.back()->getTime();
-		m_NoDays = (int)((m_Endtime - m_Starttime) / TimeUnits::SECS_PER_DAY) + 1;
+		m_NoDays = (int)((m_Endtime - m_Starttime)/(3600.0*24)) + 1;
 	}
 	else
 		std::cout << "*** ERROR: No vehicles in traffic file" << std::endl;
@@ -183,7 +182,7 @@ size_t CVehicleTrafficFile::getNoVehicles()
 double CVehicleTrafficFile::getStartTime()
 {
 	// make the start time the start of the first day of the sim
-	return (int)(m_Starttime / TimeUnits::SECS_PER_DAY) * (double)TimeUnits::SECS_PER_DAY;
+	return (double)((int)(m_Starttime/(3600.0*24))*3600.0*24);
 }
 
 double CVehicleTrafficFile::getEndTime()

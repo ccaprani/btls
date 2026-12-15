@@ -1,5 +1,4 @@
 #include "LaneFlow.h"
-#include "TimeUnits.h"
 
 
 CLaneFlow::CLaneFlow(void)
@@ -32,7 +31,7 @@ void CLaneFlow::Initialize(void)
 		tHD.flow = 0.0;
 		tHD.hourCP = tCP;
 		tHD.hourSpeed = tSpeed;
-	m_vHourData.assign(TimeUnits::HOURS_PER_DAY, tHD);
+	m_vHourData.assign(24,tHD);	// 24 hours per day
 }
 
 

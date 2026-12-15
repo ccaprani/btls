@@ -4,7 +4,6 @@
 
 #include <iostream>
 #include "VehicleBuffer.h"
-#include "TimeUnits.h"
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
@@ -29,7 +28,7 @@ CVehicleBuffer::CVehicleBuffer(CConfigDataCore& config, CVehicleClassification_s
 
 	if(WRITE_FLOW_STATS)
 	{
-		m_FirstHour = (size_t)floor(starttime / TimeUnits::SECS_PER_HOUR);
+		m_FirstHour = (size_t)floor(starttime / 3600.0);
 		m_CurHour = 0;
 		flushFlowData(); // will set cur hour to 1
 	}
@@ -106,8 +105,8 @@ void CVehicleBuffer::updateFlowData(const CVehicle_sp& pV)
 	if(!WRITE_FLOW_STATS)
 		return;
 
-	double curRelTime = pV->getTime() - (double)m_FirstHour * TimeUnits::SECS_PER_HOUR;
-	while (curRelTime > (double)m_CurHour * TimeUnits::SECS_PER_HOUR)
+	double curRelTime = pV->getTime() - m_FirstHour*3600.0;
+	while (curRelTime > m_CurHour*3600.0)
 		flushFlowData();
 	
 	// get ref to data
