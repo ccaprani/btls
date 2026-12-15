@@ -68,6 +68,9 @@ def read_E_IS(
     )  # Remove the useless truck presence counts
     return_data.columns = column_ids
 
+    # MSVC writes undefined statistics as -nan(ind).
+    return_data = return_data.replace("-nan(ind)", "nan")
+
     # Convert data types
     return_data["Index"] = return_data["Index"].astype(int)
     return_data["Time"] = return_data["Time"].astype(int)
