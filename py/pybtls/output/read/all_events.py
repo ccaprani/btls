@@ -27,14 +27,17 @@ def read_AE(file_path: Path, no_lines: int = None, start_line: int = 1) -> pd.Da
     """
 
     # Read data
-    return_data = pd.read_csv(
-        file_path,
-        sep="[\s\t]+",
-        header=None,
-        skiprows=max(0, start_line - 1),
-        nrows=no_lines,
-        engine="python",
-    )
+    try:
+        return_data = pd.read_csv(
+            file_path,
+            sep=r"[\s\t]+",
+            header=None,
+            skiprows=max(0, start_line - 1),
+            nrows=no_lines,
+            engine="python",
+        )
+    except pd.errors.EmptyDataError:
+        return pd.DataFrame(columns=["Start Time", "No. Trucks"])
     no_effects = len(return_data.columns) - 2
 
     # Set column ids

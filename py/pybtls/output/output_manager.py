@@ -17,6 +17,7 @@ from .read import (
 )
 
 # from .Plot import plot_TH, plot_AE, plot_BM_S
+from copy import deepcopy
 from pathlib import Path
 from typing import Literal, Union
 import pandas as pd
@@ -38,12 +39,13 @@ class _OutputManager:
         sim_tag : str\n
             The tag of the simulation, which is same as the output folder name.\n
         output_config : OutputConfig\n
-            The output configuration for the corresponding simulation.
+            A copy of the output configuration is kept for reading this run.
         """
 
         self._output_root = output_root
         self._this_output_dir = sim_tag
-        self._output_config = output_config
+        # A later run may reuse the caller's config with a different file format.
+        self._output_config = deepcopy(output_config)
         self._summary = {
             "time_history": None,
             "all_events": None,
@@ -161,16 +163,22 @@ class _OutputManager:
                 )
         elif key == "BM_by_no_trucks":
             for path in self._summary[key]:
-                return_dict[create_file_key(path)] = read_BM_V(path)
+                return_dict[create_file_key(path)] = read_BM_V(
+                    path, self._output_config._Output.VehicleFile.FILE_FORMAT
+                )
         elif key == "BM_by_mixed":
             for path in self._summary[key]:
-                return_dict[create_file_key(path)] = read_BM_All(path)
+                return_dict[create_file_key(path)] = read_BM_All(
+                    path, self._output_config._Output.VehicleFile.FILE_FORMAT
+                )
         elif key == "BM_summary":
             for path in self._summary[key]:
                 return_dict[create_file_key(path)] = read_BM_S(path)
         elif key == "POT_vehicle":
             for path in self._summary[key]:
-                return_dict[create_file_key(path)] = read_POT_V(path)
+                return_dict[create_file_key(path)] = read_POT_V(
+                    path, self._output_config._Output.VehicleFile.FILE_FORMAT
+                )
         elif key == "POT_summary":
             for path in self._summary[key]:
                 return_dict[create_file_key(path)] = read_POT_S(path)
