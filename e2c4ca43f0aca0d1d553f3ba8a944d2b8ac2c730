@@ -1,0 +1,5 @@
+Complete silent blocks and intervals
+
+Advance BM, POT and event statistics through the simulated end. Keep an open POT block across event flushes, bound counter storage through long gaps and skip counters when disabled. Sparse intervals use zero for undefined moments. A summary-only probe covered 250 days with one-second POT blocks without creating a counter file.
+
+Based directly on main at `da7137a`.
