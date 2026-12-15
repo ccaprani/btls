@@ -50,6 +50,7 @@ def test_traffic_loader_empty_lane_warns_and_continues():
 
     assert len(loader_list) == 2
     # Standalone BTLS schedules all lanes by this C++ arrival time.
+    assert loader_list[1].getNextArrivalTime() == pb.OutputConfig()._Time.LONG_TIME
     assert loader_list[1].getNextArrivalTime() > loader_list[0].getNextArrivalTime()
     loader_list[0].getNextVehicle()
     assert loader_list[1].getNextArrivalTime() == loader_list[0].getNextArrivalTime()

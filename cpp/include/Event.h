@@ -178,10 +178,6 @@ private:
 
 	size_t	DAYS_PER_MT;    ///< Days per month (from CConfigData::Time).
 	size_t	MTS_PER_YR;     ///< Months per year (from CConfigData::Time).
-	size_t	HOURS_PER_DAY;  ///< Hours per day (from CConfigData::Time).
-	size_t	SECS_PER_HOUR;  ///< Seconds per hour (from CConfigData::Time).
-	size_t	MINS_PER_HOUR;  ///< Minutes per hour (from CConfigData::Time).
-	size_t	SECS_PER_MIN;   ///< Seconds per minute (from CConfigData::Time).
 
 	size_t	FILE_FORMAT;    ///< File format tag used by writeToFile() and writeEffect().
 };

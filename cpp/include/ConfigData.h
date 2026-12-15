@@ -181,11 +181,13 @@ public:
 	{
 		size_t DAYS_PER_MT;     ///< Days per "month" (simulation month, not calendar).
 		size_t MTS_PER_YR;      ///< Months per year (simulation year).
-		size_t HOURS_PER_DAY;   ///< Hours per day (24).
-		size_t SECS_PER_HOUR;   ///< Seconds per hour (3600).
-		size_t MINS_PER_HOUR;   ///< Minutes per hour (60).
-		size_t SECS_PER_MIN;    ///< Seconds per minute (60).
-	} Time = {25, 10, 24, 3600, 60, 60};
+
+		static constexpr size_t HOURS_PER_DAY = 24;
+		static constexpr size_t MINS_PER_HOUR = 60;
+		static constexpr size_t SECS_PER_MIN  = 60;
+		static constexpr size_t SECS_PER_HOUR = MINS_PER_HOUR * SECS_PER_MIN;
+		static constexpr double LONG_TIME = 1e300;  ///< A time later than any in a simulation, in seconds.
+	} Time = {25, 10};
 
 	/**
 	 * @brief Populate @ref Road_Config from externally-derived counts.
