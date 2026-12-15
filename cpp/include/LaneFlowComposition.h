@@ -68,12 +68,13 @@ public:
 	/**
 	 * @brief Append one block's data row.
 	 *
-	 * Each row contains: total flow, truck flow, car %, speed mean,
-	 * speed std, and one class percentage per truck class.
+	 * Each row contains block index, truck flow, speed mean and
+	 * standard deviation, car percentage and truck class percentages.
 	 *
 	 * @param[in] vData Flattened block data vector.
+	 * @param[in] carFlow Cars per hour for a block with 100 percent cars.
 	 */
-	void addBlockData(vec vData);
+	void addBlockData(vec vData, double carFlow = 0.0);
 
 	/// @brief Derive secondary fields (e.g. composition matrix) after all blocks have been added.
 	void completeData();

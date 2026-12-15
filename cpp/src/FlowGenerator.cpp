@@ -28,18 +28,19 @@ void CFlowGenerator::prepareNextGen(double time, CVehicle_sp pPrevVeh, CVehicle_
 	m_pPrevVeh = pPrevVeh;
 	m_pNextVeh = pNextVeh;
 
-	updateBlock(time);	
+	m_pNextVeh->setVelocity(GenerateSpeed());
+	setMinGap();
+
+	// Time spent waiting for flow to resume counts towards the minimum gap.
+	if (m_pPrevVeh != nullptr)
+		m_MinGap -= time - m_pPrevVeh->getTime();
 }
 
 double CFlowGenerator::Generate()
 {
-	// Assign speed based on flow model, then check min gap
-	m_pNextVeh->setVelocity(GenerateSpeed());
-	setMinGap();
-
 	double gap = 0.0;
 	size_t gen_count = 0;
-	while (gap < m_MinGap)
+	do
 	{
 		gap = GenerateGap(); // instanced in derived classes. Notice! This could be infinate loop for constant headway gen if vehicle length is too long
 		gen_count++;
@@ -49,7 +50,7 @@ double CFlowGenerator::Generate()
 			gap = m_MinGap;
 			break;
 		}
-	}
+	} while (gap < m_MinGap);
 
 	return gap;
 }
@@ -59,21 +60,30 @@ void CFlowGenerator::setMaxBridgeLength(double length)
 	m_MaxBridgeLength = length;
 }
 
-void CFlowGenerator::updateBlock(double time)
+bool CFlowGenerator::updateBlock(double& time)
 {
-	// This is now made more generic: 
-	// a block is usually an hour
-	// blockCount is usually 24
-
-	size_t iBlock = (int)(time / static_cast<double>(m_BlockSize) );
-	iBlock = iBlock % m_BlockCount;	// reduce to one period (i.e. day)
-
-	if (iBlock != m_CurBlock) // if it's not the same hour/block
+	size_t block = static_cast<size_t>(time / m_BlockSize);
+	for (size_t i = 0; i < m_BlockCount; ++i)
 	{
-		m_CurBlock = iBlock;
-		m_CurBlock = m_CurBlock % m_BlockCount;	// make sure under e.g. 24
-		updateProperties();	
+		size_t iBlock = block % m_BlockCount;
+		if (iBlock != m_CurBlock)
+		{
+			m_CurBlock = iBlock;
+			updateProperties();
+		}
+
+		if (m_FlowModel != eFM_Poisson && m_FlowModel != eFM_HeDS)
+			return true;
+
+		double flow = m_FlowModel == eFM_HeDS ? m_TruckFlow : m_TotalFlow;
+		if (flow > 0.0)
+			return true;
+
+		// No flow in this block. Try the next one before drawing a headway.
+		++block;
+		time = static_cast<double>(block) * m_BlockSize;
 	}
+	return false;
 }
 
 void CFlowGenerator::updateProperties()
@@ -82,7 +92,8 @@ void CFlowGenerator::updateProperties()
 	if (m_pFlowModelData != nullptr)
 		m_pFlowModelData->getFlow(m_CurBlock, m_TotalFlow, m_TruckFlow);
 
-	updateExponential();
+	if (m_TotalFlow > 0.0)
+		updateExponential();
 }
 
 void CFlowGenerator::updateExponential()

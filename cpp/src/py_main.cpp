@@ -599,7 +599,7 @@ PYBIND11_MODULE(libbtls, m) {
 
 	py::class_<CLaneFlowComposition> claneflowcomposition(m, "_LaneFlowComposition");
 		claneflowcomposition.def(py::init<size_t, size_t, size_t>(), py::arg("lane_index"), py::arg("lane_dir"), py::arg("block_size"))
-			.def("addBlockData", &CLaneFlowComposition::addBlockData, py::arg("hourly_data"))
+			.def("addBlockData", &CLaneFlowComposition::addBlockData, py::arg("hourly_data"), py::arg("car_flow") = 0.0)
 			.def("completeData", &CLaneFlowComposition::completeData);
 
 	py::class_<CGenerator, CGenerator_sp> cgenerator(m, "_Generator");

@@ -17,7 +17,7 @@ CLaneFlowComposition::~CLaneFlowComposition()
 }
 
 // Takes in a row from the lane flow file and parses
-void CLaneFlowComposition::addBlockData(vec vData)
+void CLaneFlowComposition::addBlockData(vec vData, double carFlow)
 {
 	m_TruckClassCount = vData.size() - 5;
 
@@ -29,7 +29,7 @@ void CLaneFlowComposition::addBlockData(vec vData)
 		
 	if (carP > 1.0 || carP < 0)
 		std::cout << "***ERROR: Incorrect car percentage for hour/block " << iBlock << " lane " << m_GlobalLaneNo << std::endl;
-	m_vTotalFlow.push_back(flow/(1.0-carP));
+	m_vTotalFlow.push_back(carP == 1.0 ? carFlow : flow/(1.0-carP));
 
 	vec vComposition;	double sum = 0.0;
 	for (size_t j = 0; j < m_TruckClassCount; ++j)
