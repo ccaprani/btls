@@ -1,0 +1,5 @@
+Name the simulation time sentinel
+
+Use Time.LONG_TIME in the native and Python simulation paths, including initially empty and exhausted replay lanes. The native lane test checks that both states have the same next arrival time.
+
+Merge after `fix-empty-lane`.
