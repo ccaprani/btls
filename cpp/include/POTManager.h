@@ -66,16 +66,13 @@ private:
 	/// @brief Open the per-load-effect vehicle output files.
 	virtual void	OpenVehicleFiles();
 
-	/// @brief Flush the current buffer contents to disk.
-	virtual void	WriteBuffer();
-
 	/// @brief Open the optional block counter file.
 	void OpenCounterFile();
 
 	/// @brief Write the accumulated per-block counts to the counter file.
 	void WriteCounter();
 
-	/// @brief Increment the counter for the current block.
+	/// @brief Start a new counter block, flushing completed blocks if the buffer is full.
 	void UpdateCounter();
 
 	size_t m_NoPeaks;                                 ///< Running count of peaks written across all load effects.

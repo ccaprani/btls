@@ -30,7 +30,8 @@ void CPOTManager::Initialize(double BridgeLength, std::vector<double> vThreshold
 	std::vector<CEvent> vEv;
 	m_vEvents.assign(m_NoLoadEffects,vEv);
 
-	UpdateCounter();
+	if(WRITE_POT_COUNTER)
+		UpdateCounter();
 
 	if(WRITE_SUMMARY)
 		OpenSummaryFiles();
@@ -46,7 +47,7 @@ void CPOTManager::Update(CEvent curEvent)
 {
 	double curTime = curEvent.getStartTime();
 	
-	if( curTime - m_SimStartTime > (double)(m_CurBlockNo)*m_BlockSize )
+	while( WRITE_POT_COUNTER && m_BlockSize > 0 && curTime - m_SimStartTime > (double)(m_CurBlockNo)*m_BlockSize )
 		UpdateCounter();
 
 	size_t nEventVehs = curEvent.getNoVehicles();
@@ -57,7 +58,8 @@ void CPOTManager::Update(CEvent curEvent)
 			if(curEvent.getMaxEffect(i).getValue() > m_vThreshold.at(i))
 			{
 				m_vEvents.at(i).push_back(curEvent);
-				m_vCounter.back().at(i)++;
+				if(WRITE_POT_COUNTER)
+					m_vCounter.back().at(i)++;
 			}
 		}
 	}
@@ -69,7 +71,9 @@ void CPOTManager::Update(CEvent curEvent)
 
 void CPOTManager::CheckBuffer(bool bForceOutput)
 {
-	// finish allows for block max buffers greater than the simulation length
+	// An event buffer flush can occur part way through a counter block.
+	if(bForceOutput && WRITE_POT_COUNTER)
+		WriteCounter();
 
 	size_t i = 0;
 	while(bForceOutput == false && i < m_NoLoadEffects)
@@ -85,26 +89,18 @@ void CPOTManager::CheckBuffer(bool bForceOutput)
 		// clear data
 		for (size_t i = 0; i < m_NoLoadEffects; i++)
 			m_vEvents.at(i).clear();
-		
-		m_vCounter.clear();
-		UpdateCounter();
-		m_CurBlockNo--; // remove the increment just done in UpdateCounter()
 	}
 }
 
 void CPOTManager::UpdateCounter()
 {
+	// All buffered blocks are complete when the next one starts.
+	if(!m_vCounter.empty() && m_vCounter.size() >= WRITE_BUFFER_SIZE)
+		WriteCounter();
+
 	m_CurBlockNo++;
 	std::vector<unsigned int> temp(m_NoLoadEffects,0);
 	m_vCounter.push_back(temp);
-}
-
-void CPOTManager::WriteBuffer()
-{
-	COutputManagerBase::WriteBuffer(); // call base class first
-
-	if(WRITE_POT_COUNTER)
-		WriteCounter();
 }
 
 void CPOTManager::OpenVehicleFiles()
@@ -142,6 +138,7 @@ void CPOTManager::WriteCounter()
 		outFile << std::endl;
 	}
 	outFile.close();
+	m_vCounter.clear();
 }
 
 void CPOTManager::WriteVehicleFiles()

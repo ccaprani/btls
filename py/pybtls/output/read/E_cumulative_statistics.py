@@ -42,6 +42,7 @@ def read_E_CS(file_path: Path) -> pd.DataFrame:
             delimiter=r"\s+",
             header=None,
             skiprows=1,
+            na_values=["-nan(ind)"],
         )
     except pd.errors.EmptyDataError:
         return pd.DataFrame(columns=column_ids)
