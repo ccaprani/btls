@@ -7,10 +7,11 @@ from .read import (
     read_BM_V,
     read_BM_All,
     read_BM_S,
-    read_BM_C,
+    read_BM_CLE,
     read_POT_S,
     read_POT_V,
     read_POT_C,
+    read_POT_CLE,
     read_E_CS,
     read_E_IS,
     read_FE,
@@ -58,6 +59,7 @@ class _OutputManager:
             "POT_vehicle": None,
             "POT_summary": None,
             "POT_counter": None,
+            "POT_coincident": None,
             "traffic_statistics": None,
             "E_cumulative_statistics": None,
             "E_interval_statistics": None,
@@ -120,6 +122,7 @@ class _OutputManager:
             "POT_vehicle",
             "POT_summary",
             "POT_counter",
+            "POT_coincident",
             "traffic_statistics",
             "E_cumulative_statistics",
             "E_interval_statistics",
@@ -132,7 +135,7 @@ class _OutputManager:
 
         Parameters
         ----------
-        key : Literal["time_history", "all_events", "traffic", "BM_by_no_trucks", "BM_by_mixed", "BM_summary", "BM_coincident", "POT_vehicle", "POT_summary", "POT_counter", "traffic_statistics", "E_cumulative_statistics", "E_interval_statistics", "fatigue_events", "fatigue_rainflow"]\n
+        key : Literal["time_history", "all_events", "traffic", "BM_by_no_trucks", "BM_by_mixed", "BM_summary", "BM_coincident", "POT_vehicle", "POT_summary", "POT_counter", "POT_coincident", "traffic_statistics", "E_cumulative_statistics", "E_interval_statistics", "fatigue_events", "fatigue_rainflow"]\n
             Choose a type of output file.
 
         Returns
@@ -179,7 +182,7 @@ class _OutputManager:
                 return_dict[create_file_key(path)] = read_BM_S(path)
         elif key == "BM_coincident":
             for path in self._summary[key]:
-                return_dict[create_file_key(path)] = read_BM_C(path)
+                return_dict[create_file_key(path)] = read_BM_CLE(path)
         elif key == "POT_vehicle":
             for path in self._summary[key]:
                 return_dict[create_file_key(path)] = read_POT_V(
@@ -191,6 +194,9 @@ class _OutputManager:
         elif key == "POT_counter":
             for path in self._summary[key]:
                 return_dict[create_file_key(path)] = read_POT_C(path)
+        elif key == "POT_coincident":
+            for path in self._summary[key]:
+                return_dict[create_file_key(path)] = read_POT_CLE(path)
         elif key == "traffic_statistics":
             for path in self._summary[key]:
                 return_dict[create_file_key(path)] = read_TS(path)
@@ -279,7 +285,7 @@ class _OutputManager:
             )
 
             self._summary["BM_coincident"] = (
-                self._search_file(self._output_root / self._this_output_dir, "BM_C_")
+                self._search_file(self._output_root / self._this_output_dir, "BM_CLE_")
                 if self._output_config._Output.BlockMax.WRITE_BM_COINCIDENT
                 else None
             )
@@ -299,6 +305,12 @@ class _OutputManager:
             self._summary["POT_counter"] = (
                 self._search_file(self._output_root / self._this_output_dir, "PT_C_")
                 if self._output_config._Output.POT.WRITE_POT_COUNTER
+                else None
+            )
+
+            self._summary["POT_coincident"] = (
+                self._search_file(self._output_root / self._this_output_dir, "PT_CLE_")
+                if self._output_config._Output.POT.WRITE_POT_COINCIDENT
                 else None
             )
 

@@ -66,16 +66,6 @@ const
 	return m_Val;
 }
 
-const std::vector<double>& CEffect::getCoincident() const
-{
-	return m_vCoincident;
-}
-
-void CEffect::setCoincident(const std::vector<double>& values)
-{
-	m_vCoincident = values;
-}
-
 void CEffect::AddVehicles(std::vector<CVehicle> vVeh)
 {
 	m_vVehicles = vVeh;

@@ -129,9 +129,10 @@ Merging results
 
 After the parallel run, each chunk returns its own:
 
-* **POT events** — concatenate the per-chunk event lists.  Threshold
-  comparisons were already applied within each chunk; no re-filtering
-  needed.
+* **POT events** — concatenate the per-chunk event lists.  For coincident
+  output, keep the chunk identifier alongside ``Index`` because
+  event numbering restarts in each chunk.  Several effects can exceed
+  their thresholds in the same event.
 * **Block maxima** — if a block boundary falls inside a chunk, that
   chunk's block-max is final.  If the block spans two chunks (unlikely
   when chunks are ≥ 1 day and blocks are also ≥ 1 day), take the

@@ -25,6 +25,8 @@
  *
  * The maximum and minimum are stored as per-effect vectors of
  * @ref CEffect, one slot per load effect configured for the bridge.
+ * When requested, the event also keeps the coincident load effects (CLEs)
+ * at the instant each load effect reaches its maximum magnitude.
  * Events are orderable by their load-effect value for sorting in the
  * output buffers.
  *
@@ -79,6 +81,9 @@ public:
 	 */
 	CEffect&	getMaxEffect(size_t effNo);
 
+	/// @brief Get all load effects at the peak of effect @p effNo, or an empty vector if unrecorded.
+	const std::vector<double>& getCLEs(size_t effNo) const;
+
 	/**
 	 * @brief Get the running minimum for load effect @p effNo.
 	 * @param[in] effNo Zero-based load-effect index.
@@ -122,6 +127,9 @@ public:
 	 * @param[in] i   Zero-based load-effect index.
 	 */
 	void		setMaxEffect(CEffect Eff, size_t i);
+
+	/// @brief Store all load effects at the peak of effect @p i.
+	void		setCLEs(const std::vector<double>& vEffs, size_t i);
 
 	/**
 	 * @brief Replace the minimum effect for load effect @p i.
@@ -170,6 +178,8 @@ public:
 private:
 	void setDefaults();
 	template <typename T> std::string to_string(T const& value);
+
+	std::vector<std::vector<double>> m_vCLEs;  ///< [i][j] is effect j when effect i peaks.
 
 	size_t	m_CurEffect;    ///< Index of the load effect currently being queried.
 	size_t	m_NoEffects;    ///< Number of load effects tracked.

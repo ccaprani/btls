@@ -129,6 +129,7 @@ class OutputConfig(_ConfigDataCore):
         POT_size_days: int = 1,
         POT_size_secs: int = 0,
         buffer_size: int = 10000,
+        write_coincident: bool = False,
     ) -> None:
         """
         Config for conducting peak-over-threshold analysis to load events and writing data to HDD.
@@ -152,6 +153,12 @@ class OutputConfig(_ConfigDataCore):
 
         buffer_size : int, optional\n
             The buffer size for writing data to HDD. The default is 10000.
+
+        write_coincident : bool, optional\n
+            Write all load effects at the instant of each event peak whose
+            signed value exceeds its threshold. Each qualifying effect has
+            its own observation, even when several qualify in one event.
+            The default is False. Read with ``read_data("POT_coincident")``.
         """
 
         self._Output.POT.WRITE_POT = True
@@ -161,6 +168,7 @@ class OutputConfig(_ConfigDataCore):
         self._Output.POT.POT_COUNT_SIZE_DAYS = POT_size_days
         self._Output.POT.POT_COUNT_SIZE_SECS = POT_size_secs
         self._Output.POT.WRITE_POT_BUFFER_SIZE = buffer_size
+        self._Output.POT.WRITE_POT_COINCIDENT = write_coincident
 
     def set_stats_output(
         self,

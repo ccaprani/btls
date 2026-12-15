@@ -1,10 +1,10 @@
 import pandas as pd
 from pathlib import Path
 
-__all__ = ["read_BM_C"]
+__all__ = ["read_BM_CLE"]
 
 
-def read_BM_C(
+def read_BM_CLE(
     file_path: Path, no_lines: int = None, start_line: int = 1
 ) -> pd.DataFrame:
     """
@@ -23,11 +23,11 @@ def read_BM_C(
     Returns
     -------
     pd.DataFrame\n
-        One row per block and load effect. The block maximum is the value
-        with the largest magnitude, reported with its sign. Time is
-        in seconds, and the Effect columns give all load effects at that
-        instant. A block with no event of its own has missing time and values
-        because there is no instant to report.
+        One row per block and load effect. Index is the block number.
+        The block maximum is the value with the largest magnitude,
+        reported with its sign. Time is in seconds, and the Effect columns
+        give all load effects at that instant. A block with no event of its
+        own has missing time and values because there is no instant to report.
     """
     try:
         return pd.read_csv(
@@ -38,5 +38,5 @@ def read_BM_C(
         )
     except pd.errors.EmptyDataError:
         return pd.DataFrame(
-            columns=["Block Index", "Max Effect", "Time", "Max Value"]
+            columns=["Index", "Max Effect", "Time", "Max Value"]
         )

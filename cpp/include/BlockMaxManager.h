@@ -53,10 +53,6 @@ public:
 	 */
 	virtual void Update(CEvent Ev);
 
-	/// @brief Set the event's coincident values for the next call to Update().
-	/// @param[in] rows Coincident values for the event, indexed by load effect.
-	void setCoincidentRows(const std::vector<std::vector<double>>& rows);
-
 	/**
 	 * @brief Initialize bucket storage and output files.
 	 *
@@ -92,9 +88,6 @@ private:
 	CEvent						m_BMMixedEvent;    ///< Running block max across all vehicle counts (mixed stream).
 	std::vector<CBlockMaxEvent>	m_vBMEventsBuffer; ///< Buffer of completed blocks awaiting flush.
 	std::vector<CEvent>			m_vMixedEvents;    ///< Buffer of completed mixed-stream events awaiting flush.
-
-	std::string							m_CoincidentFile;		///< Filename for the coincident block maxima.
-	std::vector<std::vector<double>>	m_vCoincidentRows;		///< Current event's coincident values, indexed by load effect.
 
 	std::string m_MixedEventFile;                  ///< Output filename for the mixed-events stream.
 

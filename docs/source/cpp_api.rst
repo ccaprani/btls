@@ -101,7 +101,7 @@ the same page.
 
 .. doxygenclass:: CBlockMaxManager
    :project: pybtls
-   :members: Update, setCoincidentRows
+   :members: Update
 
 .. doxygenclass:: CBlockMaxEvent
    :project: pybtls

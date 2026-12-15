@@ -3,7 +3,6 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "BlockMaxManager.h"
-#include <stdexcept>
 
 
 //////////////////////////////////////////////////////////////////////
@@ -40,11 +39,6 @@ CBlockMaxManager::~CBlockMaxManager()
 
 }
 
-void CBlockMaxManager::setCoincidentRows(const std::vector<std::vector<double>>& rows)
-{
-	m_vCoincidentRows = rows;
-}
-
 void CBlockMaxManager::Initialize(double BridgeLength, size_t nLE, double SimStartTime)
 {
 	m_SimStartTime = SimStartTime;
@@ -55,18 +49,7 @@ void CBlockMaxManager::Initialize(double BridgeLength, size_t nLE, double SimSta
 	m_BMMixedEvent.setNoEffects(m_NoLoadEffects);
 
 	if(WRITE_BM_COINCIDENT)
-	{
-		m_vCoincidentRows.resize(m_NoLoadEffects);
-		m_CoincidentFile = m_FileStem + "_C_" + to_string(m_BridgeLength) + ".txt";
-		std::ofstream outFile(m_CoincidentFile.c_str(), std::ios::out);
-		outFile << "Block Index\tMax Effect\tTime\tMax Value";
-		for(size_t k = 0; k < m_NoLoadEffects; k++)
-			outFile << "\tEffect " << k+1;
-		outFile << '\n';
-		outFile.close();
-		if(!outFile)
-			throw std::runtime_error("Could not write " + m_CoincidentFile);
-	}
+		OpenCLEFile();
 
 	if(WRITE_SUMMARY)
 		OpenSummaryFiles();
@@ -126,7 +109,7 @@ void CBlockMaxManager::UpdateMixedEvents(CEvent Ev)
 		{
 			m_BMMixedEvent.setMaxEffect(Ev.m_vMaxEffects[k],k);
 			if(WRITE_BM_COINCIDENT)
-				BMEff.setCoincident(m_vCoincidentRows[k]);
+				m_BMMixedEvent.setCLEs(Ev.getCLEs(k),k);
 		}
 	}
 }
@@ -190,33 +173,9 @@ void CBlockMaxManager::WriteBuffer()
 
 	if(WRITE_BM_COINCIDENT)
 	{
-		std::ofstream outFile(m_CoincidentFile.c_str(), std::ios::app);
-		for(size_t iBlock = 0; iBlock < m_vMixedEvents.size(); iBlock++)
-		{
-			CEvent& Ev = m_vMixedEvents[iBlock];
+		for(CEvent& Ev : m_vMixedEvents)
 			for(size_t k = 0; k < m_NoLoadEffects; k++)
-			{
-				CEffect& eff = Ev.getMaxEffect(k);
-				const std::vector<double>& row = eff.getCoincident();
-				outFile << Ev.getID() << '\t' << k+1;
-				if(row.empty())
-				{
-					outFile << "\tnan\tnan";
-					for(size_t j = 0; j < m_NoLoadEffects; j++)
-						outFile << "\tnan";
-				}
-				else
-				{
-					outFile << '\t' << to_string(eff.getTime(),3) << '\t' << to_string(eff.getValue(),3);
-					for(size_t j = 0; j < m_NoLoadEffects; j++)
-						outFile << '\t' << to_string(row[j],3);
-				}
-				outFile << '\n';
-			}
-		}
-		outFile.close();
-		if(!outFile)
-			throw std::runtime_error("Could not write " + m_CoincidentFile);
+				WriteCLEs(Ev,k);
 	}
 
 	m_vBMEventsBuffer.clear();

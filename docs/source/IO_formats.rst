@@ -40,20 +40,46 @@ Coincident block maxima
 -----------------------
 
 Use ``OutputConfig.set_BM_output(write_coincident=True)`` to write
-``BM_C_<span>.txt``. For each block and load effect, the row gives the same
+``BM_CLE_<span>.txt``. For each block and load effect, the row gives the same
 block maximum and time as the mixed block-maximum file, followed by the values
 of all load effects at that instant. BTLS selects the largest absolute value
 and retains its sign. If two values have equal magnitude, BTLS keeps the later
 observation. The event start time determines the block, so the time of the
 maximum can fall after the block boundary.
 
-The tab-separated header is ``Block Index``, ``Max Effect``, ``Time``,
+The tab-separated header is ``Index``, ``Max Effect``, ``Time``,
 ``Max Value``, then ``Effect 1`` through ``Effect n`` in the order added to
-the bridge. ``Max Effect`` is the number of the effect whose maximum is
-reported. Time is in seconds. Time and load effects are printed to three
-decimal places. Closely spaced observations can therefore have the same
-printed time. A block with no event of its own has ``nan`` in the time and
-all value columns because there is no instant to report.
+the bridge. ``Index`` is the block number. ``Max Effect`` is the number of
+the effect whose maximum is reported. Time is in seconds. Time and load
+effects are printed to three decimal places. Closely spaced observations
+can therefore have the same printed time. A block with no event of its own
+has ``nan`` in the time and all value columns because there is no instant
+to report.
 
 Read the file with ``output_manager.read_data("BM_coincident")``.
 See :doc:`notebooks/BM_coincident` for an example with two girders.
+
+Coincident peaks over threshold
+-------------------------------
+
+Use ``OutputConfig.set_POT_output(write_coincident=True)`` to write
+``PT_CLE_<span>.txt``. Set the threshold for each load effect with
+``Bridge.add_load_effect(..., threshold=...)``. This output works
+independently of the block maxima, POT summary, vehicle and counter files.
+
+BTLS selects the largest magnitude of each load effect in an event,
+retaining its sign and the later observation on a tie. A peak qualifies
+when its signed value is strictly greater than its own threshold.
+For each qualifying peak, BTLS records all load effects at that instant,
+including those below their thresholds.
+
+The columns are ``Index``, ``Max Effect``, ``Time``, ``Max Value``,
+then ``Effect 1`` through ``Effect n``. ``Index`` is the event number in the
+original simulation, so it can repeat for different effects and skip
+events with no exceedance. ``Max Effect`` counts from 1 in bridge order.
+Time (seconds) and load effects are printed to three decimal places.
+If no peak qualifies, the file contains only the header.
+
+Read the file with ``output_manager.read_data("POT_coincident")``.
+The separate ``PT_C_<span>.txt`` file contains exceedance counts.
+See :doc:`notebooks/BM_coincident` for a moment and shear example.
