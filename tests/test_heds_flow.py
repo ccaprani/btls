@@ -51,6 +51,13 @@ def _run(out_dir, truck_flow, car_flow):
     return next(iter(sim.get_output()["heds"].read_data("traffic").values()))
 
 
+def test_heds_ignores_car_flow(tmp_path):
+    # Both runs use the same truck rate and seed.
+    trucks = _run(tmp_path / "trucks", 80, 0)
+    mixed = _run(tmp_path / "mixed", 80, 320)
+    assert trucks.equals(mixed)
+
+
 def test_heds_truck_rate():
     root = Path(__file__).parent / "temp_heds_rate"
     remove_folder(root)
