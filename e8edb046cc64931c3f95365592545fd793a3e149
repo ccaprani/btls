@@ -1,0 +1,5 @@
+Resume flow with the correct vehicle composition
+
+On intermittent free-flow and HeDS lanes, redraw a candidate that crosses a block boundary using the new block’s rate, speed and composition. Retain elapsed separation. Permanently closed lanes yield no vehicle. Supply hourly_car_flow for cars-only periods, since a percentage alone cannot determine their volume. Free-flow can generate those cars while HeDS remains truck-only. Tests cover both models, midnight, mixed open and closed lanes, pickling and fixed-gap models. A guard raises after 10,000 unsuccessful open blocks. The sequence of random draws can change on intermittent schedules.
+
+Merge after `fix-sim-end-accounting`.
