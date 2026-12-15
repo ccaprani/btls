@@ -1,0 +1,7 @@
+Use truck flow for the HeDS exponential tail
+
+Use the truck rate for truck-only arrivals. The daily-rate test checks a mixed demand table and a seeded comparison checks that varying only car flow leaves generated vehicles unchanged.
+
+Based directly on main at `da7137a`.
+
+CI now runs the Python 3.10–3.13 matrix on macos-latest because GitHub rejected the macos-14 runner.
