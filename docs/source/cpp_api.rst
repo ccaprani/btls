@@ -158,7 +158,7 @@ explicitly for the same reason.
 
 .. doxygenclass:: CVehicleGenerator
    :project: pybtls
-   :members: Generate, update, GenerateVehicle, GenerateCar, NextVehicleIsCar, GenVehClass, SetKernelGenerator
+   :members: Generate, setGVMLimit, update, GenerateVehicle, GenerateCar, NextVehicleIsCar, GenVehClass, SetKernelGenerator
 
 .. doxygenclass:: CVehicleGenGarage
    :project: pybtls
@@ -171,6 +171,21 @@ explicitly for the same reason.
 .. doxygenclass:: CVehicleGenNominal
    :project: pybtls
    :members: GenerateVehicle, GenVehClass, randomize
+
+Gross vehicle mass limits
+-------------------------
+
+.. doxygenclass:: CAdherence
+   :project: pybtls
+   :members:
+
+.. doxygenclass:: CDetection
+   :project: pybtls
+   :members:
+
+.. doxygenclass:: CEnforcement
+   :project: pybtls
+   :members:
 
 Axle distributions
 ------------------

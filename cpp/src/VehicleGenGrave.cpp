@@ -25,7 +25,7 @@ void CVehicleGenGrave::GenerateVehicle(CVehicle_sp pVeh)
 		GenerateCar(pVeh);
 	else
 	{
-		size_t nAxles = GenVehClass();
+		size_t nAxles = m_ResampleAxles ? *m_ResampleAxles : GenVehClass();
 		if (nAxles > 3)
 			GenerateTruck45(pVeh, nAxles);
 		else

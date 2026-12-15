@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "VehicleGenerator.h"
+#include <stdexcept>
 
 
 //////////////////////////////////////////////////////////////////////
@@ -43,6 +44,13 @@ void CVehicleGenerator::update(CFlowModelData_sp pFMD, size_t direction)
 	m_vCarPercent = pFMD->getCarPercent();
 }
 
+void CVehicleGenerator::setGVMLimit(double limit, double adherenceProbability, double adherenceCoV,
+	double uptime, double tolerance, double uncertainty)
+{
+	m_Enforcement.emplace(limit, CAdherence(adherenceProbability, adherenceCoV),
+		CDetection(uptime, tolerance, uncertainty));
+}
+
 CVehicle_sp CVehicleGenerator::Generate(size_t iHour)
 {
 	// Must generate a new CVehicle because once off the bridge
@@ -50,9 +58,32 @@ CVehicle_sp CVehicleGenerator::Generate(size_t iHour)
 	CVehicle_sp pVeh = std::make_shared<CVehicle>(); //new CVehicle;
 	m_CurHour = iHour;
 
+	m_ResampleAxles.reset();
+	m_RNG.setResampling(false);
 	GenerateVehicle(pVeh);
 
-	return pVeh;
+	if (!m_Enforcement)
+		return pVeh;
+
+	m_RNG.setResampling(true);
+	if (m_Enforcement->acceptVehicle(*pVeh, m_RNG))
+		return pVeh;
+
+	// Keep this arrival's class. Garage entries can differ in both axle count and pattern.
+	m_ResampleAxles = pVeh->getNoAxles();
+	const Classification vehClass = pVeh->getClass();
+	for (size_t i = 0; i < MAX_RESAMPLES; ++i)
+	{
+		pVeh = std::make_shared<CVehicle>();
+		GenerateVehicle(pVeh);
+		if (pVeh->getNoAxles() == *m_ResampleAxles && pVeh->getClass() == vehClass
+			&& m_Enforcement->acceptVehicle(*pVeh, m_RNG))
+			return pVeh;
+	}
+
+	throw std::runtime_error("GVM limit: no acceptable " + std::to_string(*m_ResampleAxles)
+		+ "-axle vehicle (" + vehClass.m_Desc + ") after " + std::to_string(MAX_RESAMPLES)
+		+ " resamples. Check the limit and traffic composition.");
 }
 
 void CVehicleGenerator::GenerateVehicle(CVehicle_sp pVeh)
@@ -66,15 +97,9 @@ void CVehicleGenerator::GenerateVehicle(CVehicle_sp pVeh)
 
 bool CVehicleGenerator::NextVehicleIsCar()
 {
-	if (m_bModelHasCars)
-	{
-		double prop = m_RNG.GenerateUniform();
-		if (prop > m_vCarPercent.at(m_CurHour))
-			return false;	// is not a car
-		return true;		// is a car
-	}
-	else
-		return false;
+	if (!m_ResampleAxles)
+		m_bCar = m_bModelHasCars && m_RNG.GenerateUniform() <= m_vCarPercent.at(m_CurHour);
+	return m_bCar;
 }
 
 void CVehicleGenerator::GenerateCar(CVehicle_sp pVeh)

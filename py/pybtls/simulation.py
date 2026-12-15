@@ -230,20 +230,24 @@ class Simulation:
         ) = args
 
         if traffic is not None:
-            return self._single_traffic_sim(
-                bridge,
-                traffic,
-                no_day,
-                output_config,
-                time_step,
-                min_gvw,
-                active_lane,
-                sim_tag,
-                overlap_avoid_distance,
-                track_progress,
-                output_root,
-                seed,
-            )
+            sim_root = Path.cwd()
+            try:
+                return self._single_traffic_sim(
+                    bridge,
+                    traffic,
+                    no_day,
+                    output_config,
+                    time_step,
+                    min_gvw,
+                    active_lane,
+                    sim_tag,
+                    overlap_avoid_distance,
+                    track_progress,
+                    output_root,
+                    seed,
+                )
+            finally:
+                os.chdir(sim_root)
         elif vehicle is not None:
             return self._single_vehicle_sim(
                 bridge, vehicle, active_lane, sim_tag, output_root
@@ -342,7 +346,6 @@ class Simulation:
             from .lib import libbtls
             libbtls.seed(seed)
 
-        sim_root = Path("./").resolve()
         os.makedirs(output_root / str(sim_tag), exist_ok=False)
         os.chdir(output_root / str(sim_tag))
 
@@ -446,7 +449,6 @@ class Simulation:
             load_calc.finish()
 
         vehicle_buffer.flushBuffer()
-        os.chdir(sim_root)
 
         return _OutputManager(output_root, sim_tag, output_config)
 

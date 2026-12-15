@@ -8,30 +8,32 @@
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
-// Initialise static member of class - must be in source file
-std::uniform_real_distribution<double> CRNGWrapper::m_Uniform(0.0, 1.0);
-std::normal_distribution<double> CRNGWrapper::m_Norm(0.0,1.0);
-//std::mt19937 CRNGWrapper::m_MTgen(100); // MAGIC NUMBER - constant seed for debugging
-std::mt19937 CRNGWrapper::m_MTgen(std::random_device{}());
+CRNGWrapper::Stream CRNGWrapper::m_Traffic;
+CRNGWrapper::Stream CRNGWrapper::m_Resampling;
 
 void CRNGWrapper::seed(uint64_t s)
 {
-	m_MTgen.seed(s);
-	// Reset the distributions so they don't carry cached state from
-	// the previous seed.
-	m_Uniform.reset();
-	m_Norm.reset();
+	// Preserve the original traffic sequence. Seed the replacement stream separately.
+	m_Traffic.m_MTgen.seed(s);
+	std::seed_seq seedResampling{static_cast<uint32_t>(s), static_cast<uint32_t>(s >> 32)};
+	m_Resampling.m_MTgen.seed(seedResampling);
+
+	for (Stream* pStream : {&m_Traffic, &m_Resampling})
+	{
+		pStream->m_Uniform.reset();
+		pStream->m_Norm.reset();
+	}
 }
 
 inline double CRNGWrapper::rand()
 {
-	return m_Uniform(m_MTgen);
-};
+	return m_pStream->m_Uniform(m_pStream->m_MTgen);
+}
 
 inline double CRNGWrapper::norm()
 {
-	return m_Norm(m_MTgen);
-};
+	return m_pStream->m_Norm(m_pStream->m_MTgen);
+}
 
 CDistribution::CDistribution():PI(3.14159265359)
 {

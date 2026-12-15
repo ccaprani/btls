@@ -6,7 +6,9 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 #include <vector>
+#include "Enforcement.h"
 #include "Generator.h"
 #include "Vehicle.h"
 #include "VehicleModelData.h"
@@ -61,6 +63,18 @@ public:
 	CVehicle_sp Generate(size_t iHour);
 
 	/**
+	 * @brief Apply a common gross mass restriction to generated vehicles.
+	 * @param[in] limit Posted limit, expressed as a weight in kN.
+	 * @param[in] adherenceProbability Probability of applying a loading threshold.
+	 * @param[in] adherenceCoV Coefficient of variation of that threshold.
+	 * @param[in] uptime Fraction of time enforcement is active.
+	 * @param[in] tolerance Nominal enforcement tolerance (kN).
+	 * @param[in] uncertainty Standard deviation of the enforcement error (kN).
+	 */
+	void setGVMLimit(double limit, double adherenceProbability, double adherenceCoV,
+		double uptime, double tolerance, double uncertainty);
+
+	/**
 	 * @brief Refresh the generator's view of the flow model data.
 	 *
 	 * Called by the lane when the flow model parameters change (e.g. at
@@ -112,7 +126,13 @@ protected:
 
 	double (CDistribution::*m_pKernelGenerator)(double, double);  ///< Cached kernel sampler (avoids per-call switch).
 
+	std::optional<size_t> m_ResampleAxles;       ///< Preserve the axle count on a replacement draw.
+
 private:
+	std::optional<CEnforcement> m_Enforcement;
+	static constexpr size_t MAX_RESAMPLES = 10000;
+	bool m_bCar = false;                         ///< Car or truck selected for this arrival.
+
 	/// @brief Cache the kernel sampler function pointer based on the current model.
 	void SetKernelGenerator();
 
