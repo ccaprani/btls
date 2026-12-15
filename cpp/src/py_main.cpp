@@ -61,6 +61,7 @@ PYBIND11_MODULE(libbtls, m) {
 			.def_readwrite("_Gen", &CConfigDataCore::Gen)
 			.def_readwrite("_Traffic", &CConfigDataCore::Traffic)
 			.def_readwrite("_Output", &CConfigDataCore::Output)
+			.def_readonly("_Time", &CConfigDataCore::Time)
 			.def("_setRoad", &CConfigDataCore::setRoad, "set CConfigDataCore.Road attribute.", py::arg("no_lane"), py::arg("no_dir"), py::arg("no_lanes_dir1"), py::arg("no_lanes_dir2"))
 			.def(py::pickle(
 				[](CConfigDataCore& self) {  // __getstate__
@@ -272,6 +273,8 @@ PYBIND11_MODULE(libbtls, m) {
 						.def_readwrite("RAINFLOW_DECIMAL", &CConfigDataCore::Output_Config::Fatigue_Config::RAINFLOW_DECIMAL)
 						.def_readwrite("RAINFLOW_CUTOFF", &CConfigDataCore::Output_Config::Fatigue_Config::RAINFLOW_CUTOFF)
 						.def_readwrite("WRITE_FATIGUE_BUFFER_SIZE", &CConfigDataCore::Output_Config::Fatigue_Config::WRITE_FATIGUE_BUFFER_SIZE);
+		py::class_<CConfigDataCore::Time_Config> time_config(cconfigdatacore, "_Time_Config");
+			time_config.def_readonly_static("LONG_TIME", &CConfigDataCore::Time_Config::LONG_TIME);
 
 	py::class_<CRainflow> crainflow(m, "_Rainflow");
 		crainflow.def(py::init<int, double>(), py::arg("decimal"), py::arg("cutoff"))

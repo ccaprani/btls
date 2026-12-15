@@ -1,10 +1,11 @@
 #include "LaneFileTraffic.h"
+#include "ConfigData.h"
 
 
 CLaneFileTraffic::CLaneFileTraffic(void)
 {
 	// Until a first arrival is set, the lane is as empty as an exhausted one.
-	m_NextArrivalTime = 1e300;
+	m_NextArrivalTime = CConfigDataCore::Time_Config::LONG_TIME;
 }
 
 
@@ -25,7 +26,7 @@ CVehicle_sp CLaneFileTraffic::GetNextVehicle()
 	m_vVehicles.erase(m_vVehicles.begin());
 	// check now if no vehicles left
 	if(m_vVehicles.empty())
-		m_NextArrivalTime = 1e300;	// MAGIC NUMBER a really big number
+		m_NextArrivalTime = CConfigDataCore::Time_Config::LONG_TIME;
 	else
 	{
 		// set next arrival time and vehicle pointer

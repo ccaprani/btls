@@ -5,6 +5,7 @@
 #include "Event.h"
 #include "ConfigData.h"
 
+using Time = CConfigDataCore::Time_Config;
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
@@ -44,14 +45,9 @@ bool CEvent::operator<(const CEvent& x)
 
 void CEvent::setDefaults()
 {
-	// We're not wrapping the time constants, so just use the internal values
-	DAYS_PER_MT		= CConfigData::get().Time.DAYS_PER_MT;
-	MTS_PER_YR		= CConfigData::get().Time.MTS_PER_YR;
-	
-	HOURS_PER_DAY	= CConfigData::get().Time.HOURS_PER_DAY;
-	SECS_PER_HOUR	= CConfigData::get().Time.SECS_PER_HOUR;
-	MINS_PER_HOUR	= CConfigData::get().Time.MINS_PER_HOUR;
-	SECS_PER_MIN	= CConfigData::get().Time.SECS_PER_MIN;
+	const auto& time = CConfigData::get().Time;
+	DAYS_PER_MT		= time.DAYS_PER_MT;
+	MTS_PER_YR		= time.MTS_PER_YR;
 
 	m_EventID = 0;
 	reset();
@@ -248,21 +244,21 @@ std::string CEvent::getTimeStr()
 {
 	double temp = m_StartTime;	
 	
-	int Year	= (int)(temp/(double)(MTS_PER_YR * DAYS_PER_MT * HOURS_PER_DAY * SECS_PER_HOUR));
+	int Year	= (int)(temp/(double)(MTS_PER_YR * DAYS_PER_MT * Time::HOURS_PER_DAY * Time::SECS_PER_HOUR));
 	
-	temp		= temp - Year * (double)(MTS_PER_YR * DAYS_PER_MT * HOURS_PER_DAY * SECS_PER_HOUR);	
-	int Month	= (int)(temp/(double)(DAYS_PER_MT * HOURS_PER_DAY * SECS_PER_HOUR));
+	temp		= temp - Year * (double)(MTS_PER_YR * DAYS_PER_MT * Time::HOURS_PER_DAY * Time::SECS_PER_HOUR);
+	int Month	= (int)(temp/(double)(DAYS_PER_MT * Time::HOURS_PER_DAY * Time::SECS_PER_HOUR));
 	
-	temp		= temp - Month * DAYS_PER_MT * HOURS_PER_DAY * SECS_PER_HOUR;	
-	int Day		= (int)(temp/(double)(HOURS_PER_DAY * SECS_PER_HOUR));		
+	temp		= temp - Month * DAYS_PER_MT * Time::HOURS_PER_DAY * Time::SECS_PER_HOUR;
+	int Day		= (int)(temp/(double)(Time::HOURS_PER_DAY * Time::SECS_PER_HOUR));
 	
-	temp		= temp - Day * HOURS_PER_DAY * SECS_PER_HOUR;			
-	int Hour	= (int)(temp/(double)(SECS_PER_HOUR));
+	temp		= temp - Day * Time::HOURS_PER_DAY * Time::SECS_PER_HOUR;
+	int Hour	= (int)(temp/(double)(Time::SECS_PER_HOUR));
 	
-	temp		= temp - Hour * SECS_PER_HOUR;					
-	int Min		= (int)(temp/(double)(MINS_PER_HOUR));
+	temp		= temp - Hour * Time::SECS_PER_HOUR;
+	int Min		= (int)(temp/(double)(Time::SECS_PER_MIN));
 	
-	temp		= temp - Min * MINS_PER_HOUR;						
+	temp		= temp - Min * Time::SECS_PER_MIN;
 	int Sec		= (int)(temp);
 
 	Day += 1;
