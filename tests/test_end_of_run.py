@@ -5,32 +5,30 @@ import sys
 from pathlib import Path
 from utils import make_il7_bridge, loader_from_rows
 
-_ZERO_SPEED_SCRIPT = """
+_INVALID_RUN_SCRIPT = """
 import sys
 from pathlib import Path
 import pybtls as pb
+from utils import loader_from_rows, make_il7_bridge
 
-def vehicle(t, weight, speed):
-    v = pb.Vehicle(no_axles=2)
-    v.set_axle_weights([weight / 2] * 2)
-    v.set_axle_spacings([1.0, 0.0])
-    v.set_axle_widths([2.0, 2.0])
-    v.set_time(t)
-    v.set_velocity(speed)
-    return v
-
-traffic = pb.TrafficLoader(no_lane=1)
-traffic.add_traffic(traffic=[vehicle(0.0, 100.0, 1.0), vehicle(10.0, 100.0, 0.0)])
-bridge = pb.Bridge(length=20.0, no_lane=1)
-il = pb.InfluenceLine(IL_type="built-in")
-il.set_IL(id=7, length=20.0)
-bridge.add_load_effect(inf_line_surf=il, threshold=1.0)
+root, case, message = sys.argv[1:]
+speed = {"zero_speed": 0.0, "nan_speed": float("nan"), "inf_speed": float("inf")}
+step = {"zero_step": 0.0, "nan_step": float("nan"), "tiny_step": 1e-18}
+traffic = loader_from_rows([(10.0, 100.0, speed.get(case, 1.0))])
+bridge = pb.Bridge(length=20.0, no_lane=1) if case == "no_effects" else make_il7_bridge()
 cfg = pb.OutputConfig()
-cfg.set_stats_output(write_overall=True)
-sim = pb.Simulation(output_dir=Path(sys.argv[1]))
+cfg.set_BM_output(write_mixed=True)
+sim = pb.Simulation(output_dir=Path(root))
 sim.add_sim(bridge=bridge, traffic=traffic, no_day=1, output_config=cfg,
-            time_step=0.1, min_gvw=10, tag="zero_speed")
-sim.run(no_core=1)
+            time_step=step.get(case, 0.1), min_gvw=10, tag=case)
+cwd = Path.cwd()
+try:
+    sim.run(no_core=1)
+except ValueError as exc:
+    assert message in str(exc), exc
+    assert Path.cwd() == cwd
+else:
+    raise AssertionError("Invalid simulation completed")
 """
 
 
@@ -168,16 +166,40 @@ def test_generated_traffic_end_time(tmp_path):
     assert abs(len(times) - 86400.0 / 1000.0) <= 1.0
 
 
-def test_zero_velocity_rejected(tmp_path):
-    # A truck that never leaves the bridge, run in a child process
-    try:
-        proc = subprocess.run(
-            [sys.executable, "-c", _ZERO_SPEED_SCRIPT, str(tmp_path)],
-            capture_output=True,
-            text=True,
-            timeout=60,
-        )
-    except subprocess.TimeoutExpired:
-        pytest.fail("a zero-velocity truck made the simulation run forever")
-    assert proc.returncode != 0
-    assert "non-positive velocity" in proc.stderr
+@pytest.mark.parametrize(
+    "case, message",
+    [
+        ("zero_speed", "non-positive velocity"),
+        ("nan_speed", "non-finite"),
+        ("inf_speed", "non-finite"),
+        ("zero_step", "time step"),
+        ("nan_step", "time step"),
+        ("tiny_step", "too small"),
+        ("no_effects", "at least one load effect"),
+    ],
+)
+def test_invalid_final_crossing(tmp_path, case, message):
+    # Isolate native crashes and infinite loops from the test runner.
+    proc = subprocess.run(
+        [sys.executable, "-c", _INVALID_RUN_SCRIPT, str(tmp_path), case, message],
+        cwd=Path(__file__).parent,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert proc.returncode == 0, proc.stderr
+
+
+def test_flow_only_without_load_effects(tmp_path):
+    cfg = pb.OutputConfig()
+    cfg.set_stats_output(write_flow_stats=True)
+    sim = pb.Simulation(output_dir=tmp_path)
+    sim.add_sim(
+        bridge=pb.Bridge(length=20.0, no_lane=1),
+        traffic=loader_from_rows([(10.0, 100.0)]),
+        output_config=cfg,
+        tag="flow",
+    )
+    sim.run(no_core=1)
+    flow = sim.get_output()["flow"].read_data("traffic_statistics")["FlowData_1_1"]
+    assert flow["No. Vehicles"].sum() == 1

@@ -64,7 +64,8 @@ class Simulation:
         Parameters
         ----------
         bridge : Bridge, optional\n
-            The bridge to be calculated load effect. If not provided, there will not be load effect calculation.
+            The bridge for load effect calculations. Register at least one load
+            effect for bridge output. Omit the bridge for traffic output alone.
 
         traffic : Union[TrafficGenerator,TrafficLoader], optional\n
             The traffic can be either generated or recorded.
@@ -76,7 +77,8 @@ class Simulation:
             The output configuration. This argument is essential for traffic simulation. A single-vehicle simulation will ignore this argument.
 
         time_step : float, optional\n
-            The calculation time step (in s) for the simulation (about precision). This argument is only used in load effect calculation for traffic simulation. A single-vehicle simulation will ignore this argument.
+            The calculation time step in seconds must be finite and positive.
+            It applies only to load effect calculations for traffic simulations.
 
         min_gvw : int, optional\n
             The minimum gross vehicle weight (in kN) to be considered in the load effect calculation for traffic simulation. A single-vehicle simulation will ignore this argument.
@@ -207,32 +209,35 @@ class Simulation:
             seed,
         ) = args
 
-        if traffic is not None:
-            return self._single_traffic_sim(
-                bridge,
-                traffic,
-                no_day,
-                output_config,
-                time_step,
-                min_gvw,
-                active_lane,
-                sim_tag,
-                overlap_avoid_distance,
-                track_progress,
-                output_root,
-                seed,
-            )
-        elif vehicle is not None:
-            return self._single_vehicle_sim(
-                bridge, vehicle, active_lane, sim_tag, output_root
-            )
-        else:
-            raise ValueError("Either traffic or vehicle should be provided.")
+        sim_root = Path.cwd()
+        try:
+            if traffic is not None:
+                return self._single_traffic_sim(
+                    bridge,
+                    traffic,
+                    no_day,
+                    output_config,
+                    time_step,
+                    min_gvw,
+                    active_lane,
+                    sim_tag,
+                    overlap_avoid_distance,
+                    track_progress,
+                    output_root,
+                    seed,
+                )
+            elif vehicle is not None:
+                return self._single_vehicle_sim(
+                    bridge, vehicle, active_lane, sim_tag, output_root
+                )
+            else:
+                raise ValueError("Either traffic or vehicle should be provided.")
+        finally:
+            os.chdir(sim_root)
 
     def _single_vehicle_sim(
         self, bridge, vehicle, active_lane, sim_tag, output_root
     ) -> _OutputManager:
-        sim_root = Path("./").resolve()
         os.makedirs(output_root / str(sim_tag), exist_ok=False)
         os.chdir(output_root / str(sim_tag))
 
@@ -297,8 +302,6 @@ class Simulation:
             load_calc.finish()
             os.chdir("..")
 
-        os.chdir(sim_root)
-
         return _OutputManager(output_root, sim_tag, None)
 
     def _single_traffic_sim(
@@ -320,7 +323,6 @@ class Simulation:
             from .lib import libbtls
             libbtls.seed(seed)
 
-        sim_root = Path("./").resolve()
         os.makedirs(output_root / str(sim_tag), exist_ok=False)
         os.chdir(output_root / str(sim_tag))
 
@@ -422,7 +424,6 @@ class Simulation:
             load_calc.finish()
 
         vehicle_buffer.flushBuffer()
-        os.chdir(sim_root)
 
         return _OutputManager(output_root, sim_tag, output_config)
 

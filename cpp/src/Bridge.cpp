@@ -3,6 +3,8 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "Bridge.h"
+#include <cmath>
+#include <stdexcept>
 
 
 //////////////////////////////////////////////////////////////////////
@@ -39,6 +41,8 @@ void CBridge::setLength(double length)
 
 void CBridge::setCalcTimeStep(double calcTimeStep)
 {
+	if(!std::isfinite(calcTimeStep) || calcTimeStep <= 0.0)
+		throw std::invalid_argument("The calculation time step must be finite and positive.");
 	m_CalcTimeStep = calcTimeStep;
 }
 
@@ -108,7 +112,10 @@ void CBridge::Update(double NextArrivalTime, double curTime)
 					m_vEffectValues[i] += m_vLanes[j].getLoadEffect(i);
 			// update the event
 			m_EventMgr.UpdateEffects(m_vEffectValues, m_vLanes[lead_lane].getLeadVehPosition(), m_CurTime);
-			m_CurTime += m_CalcTimeStep;
+			double nextTime = m_CurTime + m_CalcTimeStep;
+			if(nextTime <= m_CurTime)
+				throw std::invalid_argument("The calculation time step is too small to advance the clock.");
+			m_CurTime = nextTime;
 		}
 
 		m_EventMgr.EndEvent();

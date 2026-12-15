@@ -2,6 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+#include <cmath>
 #include <fstream>
 #include <stdexcept>
 #include "Vehicle.h"
@@ -793,12 +794,14 @@ void CVehicle::setHead(int head)
 void CVehicle::setBridgeTimes(double BridgeLength)
 {
 	// the bridge crossing needs a positive velocity
-	if(m_Velocity <= 0.0)
+	if(!std::isfinite(m_Velocity) || m_Velocity <= 0.0)
 		throw std::invalid_argument("Vehicle " + to_string(m_Head)
-			+ " has a non-positive velocity; it would never leave the bridge.");
+			+ " has a non-finite or non-positive velocity.");
 
 	setTimeOnBridge();
 	m_TimeOffBridge = m_TimeOnBridge + (BridgeLength + m_Length)/(m_Velocity);
+	if(!std::isfinite(m_TimeOffBridge))
+		throw std::invalid_argument("Vehicle " + to_string(m_Head) + " has a non-finite departure time.");
 }
 
 void CVehicle::setTimeOnBridge()

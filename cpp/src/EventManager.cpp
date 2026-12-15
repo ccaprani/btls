@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "EventManager.h"
+#include <stdexcept>
 
 
 //////////////////////////////////////////////////////////////////////
@@ -26,7 +27,8 @@ CEventManager::CEventManager(CConfigDataCore& config)
 
 	WRITE_BM	= m_Config.Output.BlockMax.WRITE_BM;
 	WRITE_POT	= m_Config.Output.POT.WRITE_POT;
-	WRITE_STATS = m_Config.Output.Stats.WRITE_STATS;
+	WRITE_STATS = m_Config.Output.Stats.WRITE_STATS &&
+		(m_Config.Output.Stats.WRITE_SS_CUMULATIVE || m_Config.Output.Stats.WRITE_SS_INTERVALS);
 
 	DO_FATIGUE_RAINFLOW = m_Config.Output.Fatigue.DO_FATIGUE_RAINFLOW;
 
@@ -45,6 +47,9 @@ void CEventManager::Initialize(double BridgeLength, std::vector<double> vThresho
 	m_BridgeLength = BridgeLength;
 	m_vThresholds = vThresholds;
 	m_NoLoadEffects = m_vThresholds.size();
+	if(m_NoLoadEffects == 0 && (WRITE_TIME_HISTORY || WRITE_EACH_EVENT || WRITE_FATIGUE_EVENT ||
+		WRITE_BM || WRITE_POT || WRITE_STATS || DO_FATIGUE_RAINFLOW))
+		throw std::invalid_argument("Bridge output requires at least one load effect.");
 
 	if(WRITE_EACH_EVENT)
 		m_AllEventBuffer.setOutFile(m_BridgeLength);
