@@ -132,7 +132,7 @@ void CVehicleTrafficFile::UpdateProperties()
 	{
 		m_Starttime = m_vVehicles.front()->getTime();
 		m_Endtime = m_vVehicles.back()->getTime();
-		m_NoDays = (int)((m_Endtime - m_Starttime)/(3600.0*24)) + 1;
+		m_NoDays = (int)((m_Endtime - getStartTime())/(3600.0*24)) + 1;
 	}
 	else
 		std::cout << "*** ERROR: No vehicles in traffic file" << std::endl;
