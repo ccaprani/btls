@@ -48,11 +48,6 @@ def _run_loader(root, tag, rows, cfg, min_gvw=10):
     return sim.get_output()[tag]
 
 
-def _read_records(manager, key):
-    """The output read_data(key) as plain records, to compare runs."""
-    return {stem: df.to_dict("records") for stem, df in manager.read_data(key).items()}
-
-
 def _config(**buffer):
     cfg = pb.OutputConfig()
     cfg.set_stats_output(
@@ -72,7 +67,8 @@ def _nominal_truck():
 
 
 def test_late_events_buffer_size(tmp_path):
-    # The 200 kN truck's own event starts after the end of the day
+    # Both trucks arrive before midnight. The 200 kN truck is alone only
+    # after the first truck leaves the bridge on day 2.
     rows = [(0.0, 1.0), (86395.0, 100.0), (86399.0, 200.0), (86400.5, 1.0)]
     out = {
         size: _run_loader(tmp_path, f"buffer-{size}", rows, _config(buffer_size=size))
@@ -83,19 +79,27 @@ def test_late_events_buffer_size(tmp_path):
         "POT_counter",
         "E_cumulative_statistics",
         "E_interval_statistics",
+        "traffic_statistics",
     ):
-        assert _read_records(out[1], key) == _read_records(out[10000], key), key
+        small = out[1].read_data(key)
+        large = out[10000].read_data(key)
+        assert small.keys() == large.keys()
+        for stem in small:
+            # Undefined moments compare equal when NaNs occur in the same cells.
+            assert small[stem].equals(large[stem]), stem
 
     bm = out[1].read_data("BM_summary")["BM_S_20_Eff_1"]
-    assert bm["Block Index"].tolist() == [1]
-    assert bm["1-Truck Event"].tolist() == [200.0]  # the beyond-end event
-    assert bm["2-Truck Event"].tolist() == [300.0]
+    assert bm["Block Index"].tolist() == [1, 2]
+    assert bm["1-Truck Event"].tolist() == [100.0, 200.0]
+    assert bm["2-Truck Event"].tolist() == [300.0, 0.0]
     counter = out[1].read_data("POT_counter")["PT_C_20"]
-    assert counter["Block"].tolist() == [1]
-    assert counter["Effect 1"].tolist() == [3]
+    assert counter["Block"].tolist() == [1, 2]
+    assert counter["Effect 1"].tolist() == [2, 1]
     intervals = out[1].read_data("E_interval_statistics")["SS_S_20_Eff_1"]
-    assert intervals["Index"].tolist() == list(range(1, 25))
-    assert int(intervals["No. Events"].sum()) == 3
+    assert intervals["Index"].tolist() == list(range(1, 26))
+    assert intervals["No. Events"].tolist() == [0] * 23 + [2, 1]
+    flow = out[1].read_data("traffic_statistics")["FlowData_1_1"]
+    assert flow["No. Vehicles"].tolist() == [1] + [0] * 22 + [2]
 
 
 def test_recorded_traffic_cut_by_no_day(tmp_path):
