@@ -1,0 +1,7 @@
+Start recorded traffic at midnight on the first recorded day
+
+Validate the replay calendar and chronological order before computing the day span. Equal times are allowed. MON replay starts in 2010 or later and uses 25 days per month and 10 months per year. Garage sampling does not require a timeline. Recover older loader windows and preserve distinct AllEvents start times on later dates. Tests include invalid endpoints, reversed dates, the last day and a 2019 replay.
+
+Merge after `fix-end-of-run`.
+
+CI now runs the Python 3.10–3.13 matrix on macos-latest because GitHub rejected the macos-14 runner.
