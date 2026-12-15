@@ -31,7 +31,8 @@ void CPOTManager::Initialize(double BridgeLength, std::vector<double> vThreshold
 	std::vector<CEvent> vEv;
 	m_vEvents.assign(m_NoLoadEffects,vEv);
 
-	UpdateCounter();
+	if(WRITE_POT_COUNTER)
+		UpdateCounter();
 
 	if(WRITE_SUMMARY)
 		OpenSummaryFiles();
@@ -49,7 +50,7 @@ void CPOTManager::Update(CEvent curEvent)
 	double curTime = (std::min)(curEvent.getStartTime(), m_SimEndTime);
 	
 	// a zero block size would make the rollover test permanently true
-	while( m_BlockSize > 0 && curTime - m_SimStartTime > (double)(m_CurBlockNo)*m_BlockSize )
+	while( WRITE_POT_COUNTER && m_BlockSize > 0 && curTime - m_SimStartTime > (double)(m_CurBlockNo)*m_BlockSize )
 		UpdateCounter();
 
 	size_t nEventVehs = curEvent.getNoVehicles();
@@ -60,7 +61,8 @@ void CPOTManager::Update(CEvent curEvent)
 			if(curEvent.getMaxEffect(i).getValue() > m_vThreshold.at(i))
 			{
 				m_vEvents.at(i).push_back(curEvent);
-				m_vCounter.back().at(i)++;
+				if(WRITE_POT_COUNTER)
+					m_vCounter.back().at(i)++;
 			}
 		}
 	}
@@ -73,7 +75,7 @@ void CPOTManager::Update(CEvent curEvent)
 void CPOTManager::Finish()
 {
 	// fill any silent trailing counter blocks up to the simulated end time
-	while( m_BlockSize > 0 && m_SimEndTime - m_SimStartTime > (double)(m_CurBlockNo)*m_BlockSize )
+	while( WRITE_POT_COUNTER && m_BlockSize > 0 && m_SimEndTime - m_SimStartTime > (double)(m_CurBlockNo)*m_BlockSize )
 		UpdateCounter();
 
 	COutputManagerBase::Finish();
@@ -110,6 +112,8 @@ void CPOTManager::UpdateCounter()
 	m_CurBlockNo++;
 	std::vector<unsigned int> temp(m_NoLoadEffects,0);
 	m_vCounter.push_back(temp);
+	if(m_vCounter.size() > WRITE_BUFFER_SIZE)
+		WriteCounter(false);
 }
 
 void CPOTManager::OpenVehicleFiles()

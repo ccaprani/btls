@@ -162,7 +162,11 @@ class OutputConfig(_ConfigDataCore):
         buffer_size: int = 10000,
     ) -> None:
         """
-        Config for doing statistic to the flow and writing data to HDD.
+        Configure flow and event statistics.
+
+        Empty intervals have zero events. For fewer than two events or
+        constant values, zero is used for variance, standard deviation,
+        skewness and kurtosis, including when a moment is undefined.
 
         Parameters
         ----------

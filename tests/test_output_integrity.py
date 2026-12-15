@@ -56,6 +56,7 @@ def _run(
         write_counter=True,
         POT_size_days=0 if pot_secs else 1,
         POT_size_secs=pot_secs,
+        buffer_size=2,  # flush closed blocks during silent gaps
     )
     output_config.set_stats_output(
         write_flow_stats=False,
