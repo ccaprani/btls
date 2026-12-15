@@ -11,6 +11,7 @@ from typing import Union
 from pathlib import Path
 import importlib.metadata as package_metadata
 import multiprocessing
+import numbers
 import os
 import sys
 import platform
@@ -85,7 +86,9 @@ class Simulation:
             The vehicle for a single-vehicle simulation.
 
         active_lane : list[int], optional\n
-            The active bridge lanes during the simulation. The default is None, which means all lanes are active. [1-based global index].
+            One-based global lane indices. The default is all lanes. For
+            recorded traffic, the selection is copied when queued and
+            must include at least one lane with vehicles.
 
         tag : str, optional\n
             The tag for the simulation. The default tag will be "Sim_{Simulation Order}".
@@ -108,6 +111,25 @@ class Simulation:
         track_progress : bool, optional\n
             Whether to track the simulation progress. A single-vehicle simulation will ignore this argument. The default is False.
         """
+
+        if isinstance(traffic, TrafficLoader):
+            lanes = traffic._lanes_vehicles
+            if active_lane is not None:
+                no_lane = traffic.no_lane
+                if not isinstance(active_lane, list):
+                    raise TypeError("Argument active_lane needs to be a list.")
+                if not active_lane or not all(
+                    isinstance(lane, numbers.Integral) and 1 <= lane <= no_lane
+                    for lane in active_lane
+                ):
+                    raise ValueError(
+                        "active_lane must be a non-empty list of lane indices from 1 "
+                        f"to {no_lane} (1-based), got {active_lane}."
+                    )
+                active_lane = [int(lane) for lane in active_lane]
+                lanes = [lanes[lane - 1] for lane in active_lane]
+            if not any(lanes):
+                raise ValueError("No vehicles in any simulated lane.")
 
         self._sim_count += 1
         if tag is None:
@@ -346,14 +368,14 @@ class Simulation:
         else:
             vehicle_classifier = _VehClassPattern()
 
-        current_time = 0.0
-        end_time = no_day * 86400.0  # 24*3600
+        current_time = traffic.start_time if isinstance(traffic, TrafficLoader) else 0.0
+        end_time = current_time + no_day * 86400.0  # 24*3600
 
         vehicle_buffer = _VehicleBuffer(output_config, vehicle_classifier, current_time)
         bridge_length = overlap_avoid_distance  # magic number, to avoid vehicle overlap
 
         if track_progress:
-            current_day = 0
+            current_day = int(current_time // 86400)
             sim_progress_print = ""
             print("Starting simulation...")
             print("Day complete...")
@@ -387,6 +409,11 @@ class Simulation:
                     "The maximum lane index in active_lane is larger than the number of lanes on the bridge."
                 )
             lane_for_calc = [lane_list[i - 1] for i in active_lane]
+
+        if isinstance(traffic, TrafficLoader):
+            lane_for_calc = [lane for lane in lane_for_calc if lane.getNoVehicles() > 0]
+            if not lane_for_calc:
+                raise ValueError("No vehicles in any simulated lane.")
 
         while current_time <= end_time:
             lane_for_calc = sorted(lane_for_calc, key=lambda t: t.getNextArrivalTime())

@@ -23,7 +23,7 @@
  *
  * - Hourly **blocks**: @c m_BlockSize (typically 3600 s) defines one
  *   block, @c m_BlockCount (typically 24) is the number of blocks in
- *   a day. The current block index is advanced in updateBlock(),
+ *   a day. The current block index is advanced in updateFlowParams(),
  *   which is what gives the simulation a natural daily seam.
  * - **Minimum gap**: @c m_MinGap enforces a physically realistic
  *   spacing between vehicles, set in setMinGap() from the previous
@@ -61,27 +61,18 @@ public:
 	/**
 	 * @brief Generate the next vehicle's gap and speed.
 	 *
-	 * Calls the subclass's GenerateGap() and GenerateSpeed() hooks,
-	 * clamping the gap to @c m_MinGap. Returns the combined gap as a
-	 * scalar for the lane to add to the current arrival time.
-	 *
+	 * @param[in] pPrevVeh Previous vehicle, or nullptr for the first arrival.
+	 * @param[in] pNextVeh Next vehicle to be emitted.
 	 * @return Gap in seconds.
 	 */
-	double Generate();
+	double Generate(CVehicle_sp pPrevVeh, CVehicle_sp pNextVeh);
 
 	/**
-	 * @brief Refresh the minimum-gap constraint from the previous and next vehicles.
+	 * @brief Refresh flow parameters if the time has advanced to a new block.
 	 *
-	 * Called by the lane before each Generate() so the generator can
-	 * honour car-following: the next vehicle's speed and length plus
-	 * the previous vehicle's length determine the physical minimum
-	 * headway.
-	 *
-	 * @param[in] time     Simulation time in seconds.
-	 * @param[in] pPrevVeh Most recently emitted vehicle.
-	 * @param[in] pNextVeh Next vehicle about to be emitted.
+	 * @param[in] time Simulation time in seconds.
 	 */
-	virtual void prepareNextGen(double time, CVehicle_sp pPrevVeh, CVehicle_sp pNextVeh);
+	void updateFlowParams(double time);
 
 	/**
 	 * @brief Record the maximum bridge length for minimum-gap reasoning.
@@ -102,7 +93,7 @@ protected:
 	/// @brief Refresh block-dependent parameters at a block transition.
 	virtual void updateProperties();
 
-	/// @brief Sample from an exponential distribution with the current truck-flow rate.
+	/// @brief Sample from an exponential distribution at the current arrival rate.
 	double genExponential();
 
 	CFlowModelData_sp m_pFlowModelData;  ///< Flow model parameters (by block and lane).
@@ -122,9 +113,6 @@ protected:
 	double m_BufferGapTime;              ///< Additional safety gap in seconds.
 
 private:
-	/// @brief Advance @c m_CurBlock when @p time crosses a block boundary.
-	void updateBlock(double time);
-
 	/// @brief Refresh the exponential-distribution parameters.
 	void updateExponential();
 
@@ -200,7 +188,7 @@ typedef std::shared_ptr<CFlowGenCongested> CFlowGenCongested_sp;  ///< Shared-po
  *
  * Models free-flow traffic as a Poisson process: inter-vehicle gaps
  * are drawn from an exponential distribution whose rate is set by the
- * current truck-flow rate. Speeds come from a normal distribution.
+ * current total flow rate. Speeds come from a normal distribution.
  * This is the classical assumption for light traffic.
  *
  * @see CFlowGenerator

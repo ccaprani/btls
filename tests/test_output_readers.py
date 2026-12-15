@@ -215,6 +215,26 @@ def test_read_E_IS_empty_file(tmp_path):
     ]
 
 
+@pytest.mark.parametrize("reader, prefix", [(read_E_IS, "1 60"), (read_E_CS, "1")])
+def test_read_windows_statistics(tmp_path, reader, prefix):
+    path = tmp_path / "statistics.txt"
+    path.write_text(
+        "header\n"
+        f"{prefix} 1 1 1 400 400 400 -nan(ind) -nan(ind) -nan(ind) -nan(ind) 1\n"
+    )
+
+    df = reader(path)
+    assert df.loc[0, "Mean"] == 400.0
+    assert df[["Std Dev", "Variance", "Skewness", "Kurtosis"]].isna().all().all()
+
+
+def test_read_E_IS_invalid_statistic(tmp_path):
+    path = tmp_path / "statistics.txt"
+    path.write_text("header\n1 60 1 1 1 400 400 400 0 0 invalid 0 1\n")
+    with pytest.raises(ValueError):
+        read_E_IS(path)
+
+
 def test_read_E_CS_empty_file(tmp_path):
     path = tmp_path / "SS_CS_20.0_1.txt"
     path.write_text("")

@@ -67,8 +67,9 @@ public:
 	 * block boundaries).
 	 *
 	 * @param[in] pFMD Flow model data.
+	 * @param[in] direction Lane direction (1 or 2).
 	 */
-	virtual void update(CFlowModelData_sp pFMD);
+	virtual void update(CFlowModelData_sp pFMD, size_t direction);
 
 protected:
 	/**

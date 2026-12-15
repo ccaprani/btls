@@ -3,6 +3,8 @@
 
 CLaneFileTraffic::CLaneFileTraffic(void)
 {
+	// Until a first arrival is set, the lane is as empty as an exhausted one.
+	m_NextArrivalTime = 1e300;
 }
 
 

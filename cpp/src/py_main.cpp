@@ -273,6 +273,11 @@ PYBIND11_MODULE(libbtls, m) {
 						.def_readwrite("RAINFLOW_CUTOFF", &CConfigDataCore::Output_Config::Fatigue_Config::RAINFLOW_CUTOFF)
 						.def_readwrite("WRITE_FATIGUE_BUFFER_SIZE", &CConfigDataCore::Output_Config::Fatigue_Config::WRITE_FATIGUE_BUFFER_SIZE);
 
+	py::class_<CRainflow> crainflow(m, "_Rainflow");
+		crainflow.def(py::init<int, double>(), py::arg("decimal"), py::arg("cutoff"))
+			.def("processData", &CRainflow::processData, py::arg("series"))
+			.def("calcCycles", &CRainflow::calcCycles, py::arg("is_final"))
+			.def("getRainflowOutput", &CRainflow::getRainflowOutput);
 
 	py::class_<CInfluenceLine> cinfluenceline(m, "_InfluenceLine");
 		cinfluenceline.def(py::init<>())
@@ -643,6 +648,7 @@ PYBIND11_MODULE(libbtls, m) {
 			.def("read", &CVehicleTrafficFile::Read, py::arg("file"), py::arg("format"))
 			.def("assignTraffic", &CVehicleTrafficFile::AssignTraffic, py::arg("vehicle_list"))
 			.def("getNoDays", &CVehicleTrafficFile::getNoDays)
+			.def("getStartTime", &CVehicleTrafficFile::getStartTime)
 			.def("getNoLanes", &CVehicleTrafficFile::getNoLanes)
 			.def("getNoDirn", &CVehicleTrafficFile::getNoDirn)
 			.def("getNoLanesDir1", &CVehicleTrafficFile::getNoLanesDir1)

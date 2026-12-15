@@ -85,7 +85,7 @@ private:
 	std::vector<double> extractReversals(const std::vector<double> &series) const;
 
 	/// @brief Apply the four-point ASTM algorithm to extract cycles from the reversal buffer.
-	std::vector<CRainflow::ExtractCycleOut> extractCycles() const;
+	std::vector<CRainflow::ExtractCycleOut> extractCycles(bool bCloseResidual, std::vector<double> &residualOut) const;
 
 	/// @brief Aggregate extracted cycles by rounded range.
 	std::vector<std::pair<double, double>> countCycles(const std::vector<CRainflow::ExtractCycleOut> &cycles) const;
