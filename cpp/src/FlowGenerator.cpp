@@ -182,7 +182,7 @@ double CFlowGenHeDS::GenerateGap()
 		if (!m_bFlowRangeWarned)
 		{
 			std::cout << "***Warning: truck flow " << Q << " /h is above the highest HeDS flow interval ("
-				<< m_vHeDS[i][0] << " /h), whose headway distribution is used instead" << std::endl;
+				<< m_vHeDS[i][0] << " /h), used for short headways only" << std::endl;
 			m_bFlowRangeWarned = true;
 		}
 	}

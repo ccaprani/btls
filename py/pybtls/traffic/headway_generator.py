@@ -30,7 +30,9 @@ class HeadwayGenHeDS:
         """
         The HeadwayGenHeDS instance in Python stores the data for creating a CFlowGenHeDS instance in C++. \n
         This is for a heavy-vehicle-only traffic. \n
-        All heavy vehicles' headways will be generated based on the pre-studied distribution of Auxerre heavy vehicles' headways.
+        Above the highest tabulated Auxerre flow, the short headways use
+        the highest band. The exponential tail still uses the specified
+        hourly truck flow. Car flow does not affect HeDS arrivals.
         """
 
         self._tag = "HeDS"
