@@ -67,7 +67,6 @@ CFlowModelDataHeDS::CFlowModelDataHeDS(CConfigDataCore& config, CLaneFlowComposi
 
 double CFlowModelDataHeDS::checkTruckFlow(const vec& truckFlow, size_t laneNo)
 {
-	constexpr double MAX_TRUCK_FLOW = 250.0;
 	if (truckFlow.empty())
 		throw std::invalid_argument("HeDS requires a truck flow schedule.");
 

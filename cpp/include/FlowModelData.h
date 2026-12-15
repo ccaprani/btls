@@ -136,6 +136,8 @@ private:
 	/// @brief Parse the HeDS input file into @c m_vHeDS.
 	void ReadFile_HeDS();
 
+	static constexpr double MAX_TRUCK_FLOW = 250.0;  ///< HeDS limit in trucks/h per lane.
+
 	matrix m_vHeDS;  ///< Flow-rate indexed headway CDF table.
 };
 typedef std::shared_ptr<CFlowModelDataHeDS> CFlowModelDataHeDS_sp;  ///< Shared-pointer alias for CFlowModelDataHeDS.
