@@ -4,8 +4,8 @@ from pathlib import Path
 TEMPLATE_FILE = Path(__file__).parent / "test_data" / "test_traffic_file.txt"
 
 
-def _write_traffic(path, arrivals):
-    """Write a one-lane MON traffic file with a vehicle at each (h, min, s) on day 0."""
+def _write_traffic(path, arrivals, day=1):
+    """Write a one-lane MON traffic file with a vehicle at each (h, min, s)."""
     with TEMPLATE_FILE.open() as file:
         template = file.readline().rstrip("\n")
     template = template[:44] + "10" + template[46:]  # lane 1, direction 1
@@ -13,15 +13,15 @@ def _write_traffic(path, arrivals):
     for h, mi, s in arrivals:
         ms = int(round(s * 1000))
         lines.append(
-            template[:9] + f"{1:2d}{1:2d}{2010:4d}{h:2d}{mi:2d}{ms:5d}" + template[26:]
+            template[:9] + f"{day:2d}{1:2d}{2010:4d}{h:2d}{mi:2d}{ms:5d}" + template[26:]
         )
     path.write_text("\n".join(lines) + "\n")
 
 
-def _flow_hours(tmp_path, arrivals):
+def _flow_hours(tmp_path, arrivals, day=1):
     """Return the hourly vehicle counts from a one-day traffic simulation."""
     traffic_file = tmp_path / "traffic.txt"
-    _write_traffic(traffic_file, arrivals)
+    _write_traffic(traffic_file, arrivals, day)
 
     loader = pb.TrafficLoader(no_lane=1)
     loader.add_traffic(
@@ -58,3 +58,9 @@ def test_flow_hour_boundary(tmp_path):
     counts = _flow_hours(tmp_path, [(0, 30, 0), (1, 0, 0), (1, 30, 0)])
 
     assert counts == [2, 1]
+
+
+def test_flow_hours_on_later_day(tmp_path):
+    counts = _flow_hours(tmp_path, [(1, 30, 0), (2, 30, 0)], day=10)
+
+    assert counts == [0, 1, 1]
