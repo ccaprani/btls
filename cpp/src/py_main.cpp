@@ -672,7 +672,7 @@ PYBIND11_MODULE(libbtls, m) {
 
 	py::class_<CVehicleTrafficFile> cvehicletrafficfile(m, "_VehicleTrafficFile");
 		cvehicletrafficfile.def(py::init<CVehicleClassification_sp, bool, bool, double>(), py::arg("vehicle_classification"), py::arg("use_const_speed"), py::arg("use_average_speed"), py::arg("const_speed_value"))
-			.def("read", &CVehicleTrafficFile::Read, py::arg("file"), py::arg("format"))
+			.def("read", &CVehicleTrafficFile::Read, py::arg("file"), py::arg("format"), py::arg("garage") = false)
 			.def("assignTraffic", &CVehicleTrafficFile::AssignTraffic, py::arg("vehicle_list"))
 			.def("getNoDays", &CVehicleTrafficFile::getNoDays)
 			.def("getStartTime", &CVehicleTrafficFile::getStartTime)
