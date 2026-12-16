@@ -6,6 +6,8 @@
 #pragma once
 #include "VehicleGenerator.h"
 #include "VehModelDataGarage.h"
+#include <map>
+#include <vector>
 
 /**
  * @brief Vehicle generator that draws from a pre-recorded pool of vehicles.
@@ -48,5 +50,6 @@ private:
 
 	CVehModelDataGarage_sp m_pVMD;  ///< Pre-recorded vehicle pool.
 	size_t m_GarageCount;           ///< Running cursor into the garage pool.
+	std::map<size_t, std::vector<size_t>> m_AxleIndex;  ///< Pool indices by axle count, for GVM resampling.
 };
 typedef std::shared_ptr<CVehicleGenGarage> CVehicleGenGarage_sp;  ///< Shared-pointer alias for CVehicleGenGarage.

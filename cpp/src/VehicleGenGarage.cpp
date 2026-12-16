@@ -1,4 +1,7 @@
 #include "VehicleGenGarage.h"
+#include <algorithm>
+#include <stdexcept>
+#include <string>
 
 
 CVehicleGenGarage::CVehicleGenGarage(CVehModelDataGarage_sp pVMD)
@@ -9,6 +12,8 @@ CVehicleGenGarage::CVehicleGenGarage(CVehModelDataGarage_sp pVMD)
 	m_pVehClassification = m_pVMD->getVehClassification();
 
 	m_GarageCount = m_pVMD->getGarageCount();
+	for (size_t i = 0; i < m_GarageCount; ++i)
+		m_AxleIndex[m_pVMD->getVehicle(i)->getNoAxles()].push_back(i);
 }
 
 
@@ -26,9 +31,19 @@ void CVehicleGenGarage::GenerateVehicle(CVehicle_sp pVeh)
 		GenerateCar(pVeh);
 	else
 	{
-		// Randomly pick a vehicle from the garage
+		// Randomly pick a vehicle from the garage. A GVM resample keeps the rejected
+		// vehicle's axle count, so it picks among the vehicles with that many axles.
 		double u = m_RNG.GenerateUniform();
 		size_t i = static_cast<size_t>(static_cast<double>(m_GarageCount) * u);
+		if (m_ResampleAxles)
+		{
+			auto it = m_AxleIndex.find(*m_ResampleAxles);
+			if (it == m_AxleIndex.end())
+				throw std::runtime_error("GVM limit: the garage has no "
+					+ std::to_string(*m_ResampleAxles) + "-axle vehicle to resample.");
+			const std::vector<size_t>& vIndex = it->second;
+			i = vIndex[std::min(vIndex.size() - 1, static_cast<size_t>(static_cast<double>(vIndex.size()) * u))];
+		}
 		CVehicle_sp pGarageVeh = m_pVMD->getVehicle(i);
 		*pVeh = *pGarageVeh; // Copy properties over
 
