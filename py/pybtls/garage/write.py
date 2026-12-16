@@ -45,6 +45,9 @@ def write_garage_file(
         pattern (Default): Categorise vehicle by pattern. \n
     """
 
+    if out_garage_format == 5:
+        raise ValueError("SiWIM is an input-only format")
+
     current_dir = Path("./").resolve()
     file_name = out_path.name
     absolute_out_dir = (

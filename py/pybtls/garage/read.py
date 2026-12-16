@@ -15,22 +15,23 @@ __all__ = ["read_garage_file"]
 
 
 def read_garage_file(
-    garage_path: Path, garage_format: Literal[1, 2, 3, 4], **kwargs
+    garage_path: Path, garage_format: Literal[1, 2, 3, 4, 5], **kwargs
 ) -> list[Vehicle]:
     """
-    Read a .txt garage file.
+    Read a garage file.
 
     Parameters
     ----------
     garage_path : Path \n
         The path of the garage file.
 
-    garage_format : Literal[1,2,3,4] \n
-        The format of the .txt garage file. \n
+    garage_format : Literal[1,2,3,4,5] \n
+        The format of the garage file. \n
         1: CASTOR format. \n
         2: BEDIT format. \n
         3: DITIS format. \n
-        4: MON format.
+        4: MON format.\n
+        5: SiWIM CSV (input only, all lanes in direction 1).
 
     Keyword Arguments
     -----------------
@@ -54,7 +55,7 @@ def read_garage_file(
     )
 
     garage_txt = _VehicleTrafficFile(vehicle_classification, False, False, 80.0)
-    garage_txt.read(garage_path, garage_format)
+    garage_txt.read(garage_path, garage_format, garage=True)
     vehicle_list = garage_txt.getVehicles()
 
     return vehicle_list

@@ -66,6 +66,8 @@ class OutputConfig(_ConfigDataCore):
             The buffer size for writing data to HDD. The default is 10000.
         """
 
+        if vehicle_file_format == 5:
+            raise ValueError("SiWIM is an input-only format")
         self._Output.VehicleFile.WRITE_VEHICLE_FILE = write_vehicle_file
         self._Output.VehicleFile.FILE_FORMAT = vehicle_file_format
         self._Output.VehicleFile.VEHICLE_FILENAME = vehicle_file_name

@@ -36,6 +36,36 @@ Traffic file format
    :align: center
    :figwidth: 90%
 
+SiWIM detailed CSV input
+------------------------
+
+Use ``loader.add_traffic(path, traffic_format=5)`` for replay or
+``pybtls.garage.read_garage_file(path, garage_format=5)`` for vehicle
+sampling. The standalone input file type is also 5. SiWIM is input only.
+
+The reader uses the header names, so column order does not matter.
+
+* ``wim.ts`` is a timestamp in ``YYYY-MM-DD-hh-mm-ss-fff`` format
+  with three digits for milliseconds.
+* ``wim.lane`` is a one-based local lane. All lanes are treated as
+  direction 1. Split opposite directions before importing a file.
+* ``wim.v`` is speed in m/s, ``wim.gvw`` is gross weight in kN and
+  ``wim.whlbse`` is wheelbase in metres.
+* For ``wim.naxles`` equal to N, provide N weights in kN starting at
+  ``wim.acws.w.0`` and N - 1 spacings in metres starting at
+  ``wim.ads.d.0``. Unused axle columns can be empty. The axle group
+  pattern ``wim.axgrps`` is optional.
+
+The nominal transverse position is 1.8 m and the axle track width is
+1.98 m. These values are assumptions, not measurements from the file.
+
+Replay requires chronological records from 2010 onwards with dates
+representable in the BTLS calendar (by default 25 days per month and
+10 months per year). The reader rejects out-of-range dates to prevent
+overlapping times. Garage sampling and ``read_traffic`` accept valid civil
+dates outside that range. Do not use the resulting BTLS times to calculate
+elapsed civil time across those dates or across the 2010 origin.
+
 Coincident block maxima
 -----------------------
 

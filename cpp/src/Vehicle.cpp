@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include <fstream>
+#include <stdexcept>
 #include "Vehicle.h"
 #include "ConfigData.h"
 
@@ -413,6 +414,8 @@ std::string CVehicle::Write(size_t file_type)
 
 	switch(file_type)
 	{
+	case 5:
+		throw std::invalid_argument("SiWIM is an input-only format");
 	case 1:
 		return writeCASTORData();
 	case 2:
@@ -709,6 +712,16 @@ void CVehicle::setDirection(size_t dir)
 void CVehicle::setGVW(double weight)
 {
 	m_GVW = weight;
+}
+
+void CVehicle::setRecordedDateTime(size_t year, size_t month, size_t day, size_t hour, size_t minute, double seconds)
+{
+    m_Year = year >= MON_BASE_YEAR ? year - MON_BASE_YEAR : year;
+    m_Month = month;
+    m_Day = day;
+    m_Hour = hour;
+    m_Min = minute;
+    m_Sec = seconds;
 }
 
 void CVehicle::setTime(double time)

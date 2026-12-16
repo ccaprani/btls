@@ -15,7 +15,7 @@
 /**
  * @brief Reads a traffic data file and produces a sequence of @ref CVehicle instances.
  *
- * CVehicleTrafficFile parses one of the four supported fixed-width
+ * CVehicleTrafficFile parses SiWIM CSV or one of the four fixed-width
  * traffic formats (CASTOR, BeDIT, DITIS, MON) into @ref CVehicle objects
  * with their timestamps, geometry and weights populated. It is used
  * both by the standalone BTLS binary (to feed a replay-mode simulation)
@@ -53,9 +53,10 @@ public:
 	 * @brief Parse a traffic file.
 	 *
 	 * @param[in] file     Path to the input file.
-	 * @param[in] filetype File-format tag (1 = CASTOR, 2 = BeDIT, 3 = DITIS, 4 = MON).
+	 * @param[in] filetype File-format tag (1 = CASTOR, 2 = BeDIT, 3 = DITIS, 4 = MON, 5 = SiWIM CSV).
+	 * @param[in] garage Allow SiWIM dates outside the simulation calendar for garage sampling.
 	 */
-	void Read(std::filesystem::path file, int filetype);
+	void Read(std::filesystem::path file, int filetype, bool garage = false);
 
 	/**
 	 * @brief Replace the internal vehicle list with an externally-supplied vector.
@@ -93,6 +94,7 @@ public:
 	double getEndTime();
 
 private:
+	void ReadSiwim(const std::filesystem::path& file, bool garage);
 	/// @brief Scan the vehicle list to populate day/lane/direction counts and start/end times.
 	void AnalyseTraffic();
 

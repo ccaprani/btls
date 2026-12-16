@@ -24,8 +24,15 @@ CVehicleTrafficFile::~CVehicleTrafficFile(void)
 {
 }
 
-void CVehicleTrafficFile::Read(std::filesystem::path file, int filetype)
+void CVehicleTrafficFile::Read(std::filesystem::path file, int filetype, bool garage)
 {
+	if (filetype == 5)
+	{
+		ReadSiwim(file, garage);
+		AnalyseTraffic();
+		return;
+	}
+
 	std::ifstream inFile(file, std::ios::in); // Since C++17, can directly use std::filesystem::path
 	if (!inFile)	// check to see if file was created
 	{

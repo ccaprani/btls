@@ -102,6 +102,9 @@ public:
 
 	/// @brief Set the vehicle arrival time in seconds (updates the day/month/year/hour/min/sec fields).
 	void	setTime(double time);
+    /// @brief Preserve the date components supplied by an input file.
+    void setRecordedDateTime(size_t year, size_t month, size_t day, size_t hour, size_t minute, double seconds);
+    void setNoAxleGroups(size_t groups) { m_NoAxleGroups = groups; }
 	/// @brief Set the overall vehicle length in metres.
 	void	setLength(double length);
 	/// @brief Set the vehicle velocity in metres per second.
