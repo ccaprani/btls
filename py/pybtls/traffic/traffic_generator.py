@@ -12,8 +12,9 @@ from .headway_generator import (
 from .lfc import LaneFlowComposition
 from ..lib.BTLS import _ConfigData, _TrafficGenerator
 from math import isfinite
-from numbers import Real
-from typing import Union
+from numbers import Integral, Real
+from sys import maxsize
+from typing import Optional, Union
 
 __all__ = ["TrafficGenerator"]
 
@@ -127,7 +128,7 @@ class TrafficGenerator:
         self._no_lane_dir_1 = None
         self._no_lane_dir_2 = None
         self._vehicle_classifier = 1
-        self._gvm_limit = None
+        self._gvm_limits = []
 
         self._lanes: list[Lane] = [None] * no_lane
 
@@ -141,7 +142,7 @@ class TrafficGenerator:
         attribute_dict["no_lane_dir_2"] = self._no_lane_dir_2
         attribute_dict["vehicle_classifier"] = self._vehicle_classifier
         attribute_dict["lanes"] = self._lanes
-        attribute_dict["gvm_limit"] = self._gvm_limit
+        attribute_dict["gvm_limits"] = self._gvm_limits
 
         return attribute_dict
 
@@ -153,7 +154,7 @@ class TrafficGenerator:
         self._no_lane_dir_2 = attribute_dict["no_lane_dir_2"]
         self._vehicle_classifier = attribute_dict["vehicle_classifier"]
         self._lanes = attribute_dict["lanes"]
-        self._gvm_limit = attribute_dict.get("gvm_limit")
+        self._gvm_limits = attribute_dict.get("gvm_limits", [])
 
     def add_lane(
         self,
@@ -203,11 +204,18 @@ class TrafficGenerator:
         enforcement_uptime: float,
         enforcement_tolerance_t: float,
         enforcement_uncertainty_t: float,
+        min_axles: int = 0,
+        max_axles: Optional[int] = None,
     ) -> None:
         """
-        Apply one gross vehicle mass (GVM) limit to every lane and vehicle class.
+        Apply a gross vehicle mass (GVM) limit to every lane, for vehicles with
+        min_axles to max_axles axles (by default every vehicle).
 
-        Generated traffic is unrestricted by default.
+        Generated traffic is unrestricted by default. A limit replaces any set
+        before whose axle range overlaps its own, so calls with disjoint ranges
+        give each range its own limit, e.g. 46 t up to six axles
+        (``max_axles=6``) and 68.5 t from seven (``min_axles=7``). Vehicles
+        outside every range are not restricted.
 
         Parameters
         ----------
@@ -227,14 +235,20 @@ class TrafficGenerator:
         enforcement_uncertainty_t : float
             Standard deviation of the normal enforcement error in tonnes.
             Zero gives an exact cutoff above the limit plus tolerance.
+        min_axles : int
+            Fewest axles of the vehicles the limit applies to.
+        max_axles : int, optional
+            Most axles of the vehicles the limit applies to; None for no bound.
 
         Raises
         ------
         TypeError
-            If a parameter is a boolean or is not a real number.
+            If a parameter is a boolean or is not a real number, or an axle
+            count is not an integer.
         ValueError
             If a parameter is negative or nonfinite, the limit is zero,
-            or the adherence probability or enforcement uptime exceeds one.
+            the adherence probability or enforcement uptime exceeds one,
+            min_axles is negative or max_axles is below it.
 
         Notes
         -----
@@ -245,9 +259,10 @@ class TrafficGenerator:
         (excess mass minus tolerance) divided by uncertainty. At zero
         tolerance it approaches half the uptime just above the limit.
 
-        BTLS resamples rejected vehicles within the same class before
-        generating the headway. If 10,000 retries fail, vehicle generation
-        raises RuntimeError. Exclude prohibited classes from the traffic mix.
+        BTLS resamples rejected vehicles within the same class and axle
+        count, so under the same limit, before generating the headway. If
+        10,000 retries fail, vehicle generation raises RuntimeError. Exclude
+        prohibited classes from the traffic mix.
         """
         params = {
             "limit_t": limit_t,
@@ -268,16 +283,24 @@ class TrafficGenerator:
             raise ValueError("adherence_probability must be between 0 and 1.")
         if enforcement_uptime > 1:
             raise ValueError("enforcement_uptime must be between 0 and 1.")
+        most = maxsize if max_axles is None else max_axles
+        for name, value in (("min_axles", min_axles), ("max_axles", most)):
+            if isinstance(value, bool) or not isinstance(value, Integral):
+                raise TypeError(f"{name} must be an integer.")
+        if not 0 <= min_axles <= most:
+            raise ValueError("min_axles must be nonnegative and at most max_axles.")
 
         kn_per_tonne = 9.81
-        self._gvm_limit = (
+        self._gvm_limits.append((
             limit_t * kn_per_tonne,
             adherence_probability,
             adherence_cov,
             enforcement_uptime,
             enforcement_tolerance_t * kn_per_tonne,
             enforcement_uncertainty_t * kn_per_tonne,
-        )
+            min_axles,
+            most,
+        ))
 
     def set_start_time(self, start_time: Union[float, list[float]]) -> None:
         """
@@ -335,8 +358,8 @@ class TrafficGenerator:
             vehicle_gen, _ = self._lanes[i].vehicle_gen._get_generator(
                 lfc
             )  # real CVehGenXXX instance
-            if self._gvm_limit is not None:
-                vehicle_gen.setGVMLimit(*self._gvm_limit)
+            for gvm_limit in self._gvm_limits:
+                vehicle_gen.setGVMLimit(*gvm_limit)
 
             headway_gen, headway_gen_data = self._lanes[i].headway_gen._get_generator(
                 lfc

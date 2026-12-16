@@ -631,7 +631,8 @@ PYBIND11_MODULE(libbtls, m) {
 	py::class_<CVehicleGenerator, CGenerator, CVehicleGenerator_sp> cvehiclegenerator(m, "_VehicleGenerator");
 		cvehiclegenerator.def("setGVMLimit", &CVehicleGenerator::setGVMLimit,
 			py::arg("limit"), py::arg("adherenceProbability"), py::arg("adherenceCoV"),
-			py::arg("uptime"), py::arg("tolerance"), py::arg("uncertainty"));
+			py::arg("uptime"), py::arg("tolerance"), py::arg("uncertainty"),
+			py::arg("minAxles") = 0, py::arg("maxAxles") = std::numeric_limits<size_t>::max());
 	py::class_<CVehicleGenNominal, CVehicleGenerator, CVehicleGenNominal_sp> cvehiclegennominal(m, "_VehicleGenNominal");
 		cvehiclegennominal.def(py::init<CVehModelDataNominal_sp>(), py::arg("model_data"));
 	py::class_<CVehicleGenGarage, CVehicleGenerator, CVehicleGenGarage_sp> cvehiclegengarage(m, "_VehicleGenGarage");
