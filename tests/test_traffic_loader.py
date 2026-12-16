@@ -28,6 +28,23 @@ def _lane2_only_loader(tmp_path):
     return loader
 
 
+def test_replay_lane_consumes_vehicles_in_order():
+    loader = pb.TrafficLoader(no_lane=1)
+    arrivals = [(1.0, 10.0), (1.0, 20.0), (7.0, 30.0)]
+    loader.add_traffic(traffic=[make_vehicle(t, 100.0, v) for t, v in arrivals])
+    (lane,) = loader._get_traffic_loader()
+
+    for i, (time, speed) in enumerate(arrivals):
+        assert lane.getNoVehicles() == len(arrivals) - i
+        assert lane.getNextArrivalTime() == time
+        vehicle = lane.getNextVehicle()
+        assert (vehicle.get_time(), vehicle.get_velocity()) == (time, speed)
+
+    assert lane.getNoVehicles() == 0
+    assert lane.getNextArrivalTime() == pb.OutputConfig()._Time.LONG_TIME
+    assert lane.getNextVehicle() is None
+
+
 def test_traffic_loader_empty_lane_warns_and_continues():
     vehicle = pb.Vehicle(no_axles=1)
     vehicle.set_axle_weights([100.0])

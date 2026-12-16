@@ -49,9 +49,9 @@ public:
 	 * Called by @ref CEventManager::EndEvent once per completed event.
 	 * Implementations decide whether to record it and how.
 	 *
-	 * @param[in] Ev Completed event (by value so subclasses can mutate).
+	 * @param[in] Ev Completed event.
 	 */
-	virtual void Update(CEvent Ev) = 0;
+	virtual void Update(CEvent& Ev) = 0;
 
 	/// @brief Flush remaining buffers and close output files.
 	void Finish();

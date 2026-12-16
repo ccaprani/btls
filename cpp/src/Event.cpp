@@ -209,13 +209,18 @@ void CEvent::writeToFile(std::string file)
 		exit( 1 );
 	}
 
+	writeToFile(outFile);
+	outFile.close();
+}
+
+void CEvent::writeToFile(std::ofstream& outFile)
+{
+	// stream overload: lets callers writing many events open the file once
+	// (opening per event/effect dominated the simulation wall time)
 	outFile << m_EventID << std::endl;
-//	outFile.close();
 
 	for (size_t k = 0; k < m_NoEffects; k++)
-		writeEffect(k, file, 1);
-
-	outFile.close();
+		writeEffect(k, outFile, 1);
 }
 
 void CEvent::writeEffect(size_t k, std::string file, bool trucks)
@@ -229,6 +234,11 @@ void CEvent::writeEffect(size_t k, std::string file, bool trucks)
 		exit( 1 );
 	}
 
+	writeEffect(k, outFile, trucks);
+}
+
+void CEvent::writeEffect(size_t k, std::ofstream& outFile, bool trucks)
+{
 	double val, time, dist;			size_t nTks;
 	std::ostringstream oStr;
 
