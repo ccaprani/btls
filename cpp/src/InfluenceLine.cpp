@@ -1,4 +1,5 @@
 #include "InfluenceLine.h"
+#include <algorithm>
 
 
 CInfluenceLine::CInfluenceLine(void)
@@ -126,11 +127,12 @@ double CInfluenceLine::getDiscreteOrdinate(double x)
 	// On the IL, but not at the end
 	else
 	{
-		while(x >= m_vDistance.at(i)) i++;	// find the index
-		double deltaX = m_vDistance.at(i) - m_vDistance.at(i-1);
-		double ord1 = m_vOrdinate.at(i-1);
-		double ord2 = m_vOrdinate.at(i);
-		double ordinate = ord1 + (x-m_vDistance.at(i-1))/deltaX*(ord2-ord1);
+		// first index with m_vDistance[i] > x - same as the former linear scan
+		i = std::upper_bound(m_vDistance.begin(), m_vDistance.end(), x) - m_vDistance.begin();
+		double deltaX = m_vDistance[i] - m_vDistance[i-1];
+		double ord1 = m_vOrdinate[i-1];
+		double ord2 = m_vOrdinate[i];
+		double ordinate = ord1 + (x-m_vDistance[i-1])/deltaX*(ord2-ord1);
 		return ordinate;
 	}
 }
