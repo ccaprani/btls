@@ -354,11 +354,6 @@ Lane flow composition
    :project: pybtls
    :members: ReadDataIn, getLaneComp, getNoDirn, getNoLanes, getNoLanesDir1, getNoLanesDir2
 
-.. doxygenclass:: CLaneFlow
-   :project: pybtls
-   :members:
-   :private-members:
-
 Bridge and IL file I/O
 ----------------------
 

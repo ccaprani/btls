@@ -5,8 +5,7 @@
 
 
 CBridgeLane::CBridgeLane()
-	: m_LaneNo(0)
-	, m_Length(0)
+	: m_Length(0)
 	, m_NoLE(0)
 	, m_TimeNextVehOff(0.0)
 	, m_Index(0)
@@ -15,8 +14,7 @@ CBridgeLane::CBridgeLane()
 }
 
 CBridgeLane::CBridgeLane(double length)
-	: m_LaneNo(0)
-	, m_NoLE(0)
+	: m_NoLE(0)
 	, m_TimeNextVehOff(0.0)
 	, m_Index(0)
 {
@@ -35,18 +33,6 @@ void CBridgeLane::Update(double curTime)
 	m_CurTime = curTime;
 	for(unsigned int j = 0; j < m_vAxles.size(); j++)
 		m_vAxles[j].UpdatePosition(m_CurTime);	// update position for current time
-}
-
-
-void CBridgeLane::setLaneNo(size_t LaneNo)
-{
-	m_LaneNo = LaneNo;
-}
-
-
-size_t CBridgeLane::getLaneNo(void)
-{
-	return m_LaneNo;
 }
 
 
@@ -201,7 +187,7 @@ size_t CBridgeLane::purgeVehicles(double curTime)
 		{
 			std::cout << std::endl;
 			std::cout << "**** WARNING: Potential overlap: Time: " << curTime << " s: gap: " << gap << " s. ";
-			std::cout << "Bridge length: " << m_Length << " m; Lane: " << m_LaneNo;
+			std::cout << "Bridge length: " << m_Length << " m; Lane: " << m_Index;
 			std::cout << std::endl;
 		}
 	}
