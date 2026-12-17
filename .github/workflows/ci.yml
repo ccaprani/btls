@@ -43,6 +43,12 @@ jobs:
           python -m pip install -U pip
           pip install -e .[test]
 
+      - name: Build standalone BTLS for the exit status tests
+        if: runner.os == 'Linux' && matrix.python == '3.11'
+        run: |
+          cmake -S . -B build-standalone
+          cmake --build build-standalone
+
       - name: Run tests
         run: pytest -q
 

@@ -1,4 +1,5 @@
 #include "PrepareSim.h"
+#include <stdexcept>
 
 
 void preamble() 
@@ -165,10 +166,7 @@ void run(std::string inFile)
 	std::cout << "CWD: " << std::filesystem::current_path() << std::endl << std::endl;
 
 	if (!CConfigData::get().ReadData(inFile) )
-	{
-		std::cout << "BTLSin file could not be opened" << std::endl;
-		std::cout << "Using default values" << std::endl;
-	}
+		throw std::runtime_error("Input file could not be opened: " + inFile);
 
 	std::cout << "Program Mode: " << CConfigData::get().Mode.PROGRAM_MODE << std::endl;
 	std::cout << std::endl;
@@ -208,6 +206,4 @@ void run(std::string inFile)
 	clock_t end = clock();
 	std::cout << std::endl << "Duration of analysis: " << std::fixed << std::setprecision(3) 
 		<< ((double)(end) - (double)(start))/((double)CLOCKS_PER_SEC) << " s" << std::endl;
-
-	system("PAUSE");
 }
