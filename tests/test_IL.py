@@ -106,3 +106,35 @@ def test_compress_IL():
 
     # Remove the temporary data folder
     remove_folder(Path("./temp_data"))
+
+
+def test_surface_uses_the_loaded_lanes_width(tmp_path):
+    # At midspan the surface ordinate equals the transverse coordinate y.
+    # Lane 2 stays at [4, 8] m. A unit axle at its centre has wheels at
+    # y = 5 and 7 m, giving a peak response of (5 + 7) / 2 = 6.
+    matrix = [
+        [0.0, 0.0, 8.0],
+        [0.0, 0.0, 0.0],
+        [10.0, 0.0, 8.0],
+        [20.0, 0.0, 0.0],
+    ]
+    vehicle = pb.Vehicle(no_axles=1)
+    vehicle.set_axle_weights([1.0])
+    vehicle.set_axle_spacings([0.0])
+    vehicle.set_axle_widths([2.0])
+    vehicle.set_trans(2.0)
+
+    def lane_2_response(lane_1_width):
+        surface = pb.InfluenceSurface()
+        surface.set_IS(matrix, [(4.0 - lane_1_width, 4.0), (4.0, 8.0)])
+        bridge = pb.Bridge(length=20.0, no_lane=2)
+        bridge.add_load_effect(inf_line_surf=surface)
+        sim = pb.Simulation(output_dir=tmp_path / str(lane_1_width))
+        sim.add_sim(bridge=bridge, vehicle=vehicle, active_lane=[2], tag="lane2")
+        sim.run(no_core=1)
+        return sim.get_output()["lane2"].read_data("time_history")["dir1"]["Effect 1"]
+
+    equal_widths = lane_2_response(4.0)
+    assert equal_widths.max() == pytest.approx(6.0)
+    assert lane_2_response(3.0).equals(equal_widths)
+    assert lane_2_response(2.0).equals(equal_widths)
