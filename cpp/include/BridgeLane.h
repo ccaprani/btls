@@ -61,12 +61,6 @@ public:
 	 */
 	void	Update(double curTime);
 
-	/// @brief Set the global lane number (across the whole road layout).
-	void	setLaneNo(size_t LaneNo);
-
-	/// @brief Get the global lane number.
-	size_t	getLaneNo(void);
-
 	/**
 	 * @brief Register an influence line for one load effect on this lane.
 	 *
@@ -168,11 +162,10 @@ private:
 	std::vector<CInfluenceLine> m_vInfLine;   ///< Influence lines, one per load effect.
 	std::vector<CVehicle_sp>	m_vVehicles;  ///< Vehicles currently on the lane.
 	std::vector<CAxle>			m_vAxles;     ///< Flattened axle vector, rebuilt on vehicle add/remove.
-	size_t	m_LaneNo;          ///< Global lane number from the road layout.
 	double	m_CurTime;         ///< Most recent simulation time passed to Update().
 	double	m_Length;          ///< Lane length in metres.
 	size_t	m_NoLE;            ///< Number of load effects registered on this lane.
 	double	m_TimeNextVehOff;  ///< Cached time at which the next vehicle leaves, in seconds.
-	size_t	m_Index;           ///< Zero-based index of the lane within its bridge.
+	size_t	m_Index;           ///< Zero-based index of the lane within its bridge, set by CBridge::InitializeLanes; lane i carries global lane i + 1.
 	double	m_LaneWidth;       ///< Lane width in metres (default 3.65).
 };

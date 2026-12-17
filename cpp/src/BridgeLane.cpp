@@ -5,8 +5,7 @@
 
 
 CBridgeLane::CBridgeLane()
-	: m_LaneNo(0)
-	, m_Length(0)
+	: m_Length(0)
 	, m_NoLE(0)
 	, m_TimeNextVehOff(0.0)
 	, m_Index(0)
@@ -15,8 +14,7 @@ CBridgeLane::CBridgeLane()
 }
 
 CBridgeLane::CBridgeLane(double length)
-	: m_LaneNo(0)
-	, m_NoLE(0)
+	: m_NoLE(0)
 	, m_TimeNextVehOff(0.0)
 	, m_Index(0)
 {
@@ -38,24 +36,15 @@ void CBridgeLane::Update(double curTime)
 }
 
 
-void CBridgeLane::setLaneNo(size_t LaneNo)
-{
-	m_LaneNo = LaneNo;
-}
-
-
-size_t CBridgeLane::getLaneNo(void)
-{
-	return m_LaneNo;
-}
-
-
 void CBridgeLane::addLoadEffect(CInfluenceLine IL, double weight)
 {
 	IL.setWeight(weight);
 	// Note this assumes that all bridge ISs have the same lane coordinates
 	if(IL.getType() == 3)	// Inf Line Type for Inf Surface is 3
-		m_LaneWidth = IL.getIS()->getLaneWidth(m_LaneNo);
+		// m_Index is the zero-based lane index set by CBridge::InitializeLanes. CAxle::m_Lane
+		// passes the same number to CInfluenceSurface::giveOrdinate, so the width and the
+		// lane centre come from the same lane of the surface.
+		m_LaneWidth = IL.getIS()->getLaneWidth(m_Index);
 	
 	m_vInfLine.push_back(IL);
 	m_NoLE = static_cast<unsigned int>( m_vInfLine.size() );
@@ -201,7 +190,8 @@ size_t CBridgeLane::purgeVehicles(double curTime)
 		{
 			std::cout << std::endl;
 			std::cout << "**** WARNING: Potential overlap: Time: " << curTime << " s: gap: " << gap << " s. ";
-			std::cout << "Bridge length: " << m_Length << " m; Lane: " << m_LaneNo;
+			// m_Index is zero-based: bridge lane i carries global lane i + 1 (see CBridge::AddVehicle)
+			std::cout << "Bridge length: " << m_Length << " m; Lane: " << m_Index;
 			std::cout << std::endl;
 		}
 	}
