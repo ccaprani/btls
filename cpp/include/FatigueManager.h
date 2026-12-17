@@ -78,6 +78,9 @@ private:
 	/// @brief Write the current rainflow output buffer to disk.
 	void writeRainflowBuffer();
 
+	/// @brief Write the unclosed reversals for each load effect at the end of a chunk.
+	void writeResidualFiles();
+
 	/// @brief Zero the cycle counts in the rainflow output maps.
 	void cleanRainflowOutCountValues();
 
@@ -89,6 +92,7 @@ private:
 
 	bool m_WriteRainflowHeadLine;                        ///< True if the heading row has not yet been written.
 	bool DO_FATIGUE_RAINFLOW;                            ///< Enable fatigue rainflow counting (from config).
+	bool WRITE_RAINFLOW_RESIDUALS;                       ///< Defer closure until chunks are merged.
 	int RAINFLOW_DECIMAL;                                ///< Decimal precision for rainflow binning (from config).
 	double RAINFLOW_CUTOFF;                              ///< Amplitude cut-off below which cycles are ignored (from config).
 };

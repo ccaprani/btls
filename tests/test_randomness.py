@@ -8,7 +8,7 @@ def test_randomness():
 
 
 def test_randomness_when_multiprocessing():
-    with multiprocessing.Pool(processes=2) as pool:
+    with multiprocessing.get_context("spawn").Pool(processes=2) as pool:
         values1, values2 = pool.map(gen_random_values, range(2))
     assert values1 != values2
 

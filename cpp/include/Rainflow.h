@@ -70,6 +70,9 @@ public:
 	/// @brief Get the accumulated rainflow output: map from rounded range to cycle count.
 	const std::map<double, double>& getRainflowOutput() const { return m_RainflowOutput; }
 
+	/// @brief Unclosed reversals after a non-final flush, in time order.
+	const std::vector<double>& getResiduals() const { return m_vReversals; }
+
 private:
 	/// @brief Round @p x up to @c m_Decimal decimal places.
 	double doRoundUp(double x) const;
