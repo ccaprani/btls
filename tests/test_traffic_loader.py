@@ -157,3 +157,42 @@ def test_active_lane_empty_at_run_time(tmp_path, monkeypatch):
     loader._lanes_vehicles[1].clear()
     with pytest.warns(UserWarning), pytest.raises(ValueError, match="No vehicles"):
         sim.run(no_core=1)
+
+
+@pytest.mark.parametrize(
+    "shift, options, count",
+    [
+        (0, {}, 3),
+        (0, {"no_day": None}, 3),
+        (-3600, {}, 3),
+        (0, {"no_day": 1}, 2),
+    ],
+)
+def test_replay_duration_across_midnight(tmp_path, shift, options, count):
+    # 23:50, 00:10 and 00:20. An explicit one-day simulation still processes
+    # the first arrival after its nominal end before checking the clock again.
+    times = [86400 + offset + shift for offset in (-600, 600, 1200)]
+    vehicles = [make_vehicle(t, 100.0) for t in times]
+    vehicles[1].set_local_lane(2)
+    vehicles[2].set_local_lane(2)
+    excluded = make_vehicle(times[-1] + 60, 100.0)
+    excluded.set_local_lane(3)
+    loader = pb.TrafficLoader(no_lane=3)
+    loader.add_traffic(traffic=vehicles + [excluded])
+
+    config = pb.OutputConfig()
+    config.set_vehicle_file_output(write_vehicle_file=True, vehicle_file_format=4)
+    sim = pb.Simulation(output_dir=tmp_path)
+    sim.add_sim(
+        traffic=loader,
+        output_config=config,
+        active_lane=[1, 2],
+        tag="replay",
+        track_progress=True,
+        **options,
+    )
+    sim.run(no_core=1)
+    recorded = pb.garage.read_garage_file(
+        garage_path=tmp_path / "replay" / "output_traffic.txt", garage_format=4
+    )
+    assert [v.get_time() for v in recorded] == times[:count]

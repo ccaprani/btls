@@ -71,7 +71,7 @@ class Simulation:
             The traffic can be either generated or recorded.
 
         no_day : int, optional\n
-            The number of days to be simulated (in day). If not provided, the number of days will be the same as the recorded traffic (if given). A single-vehicle simulation will ignore this argument.
+            The number of days to be simulated (in day). Essential for generated traffic. For recorded traffic, the default None replays every vehicle in the simulated lanes, while a given value is counted from midnight of the first recorded day. A single-vehicle simulation will ignore this argument.
 
         output_config : OutputConfig, optional\n
             The output configuration. This argument is essential for traffic simulation. A single-vehicle simulation will ignore this argument.
@@ -351,10 +351,6 @@ class Simulation:
 
         if isinstance(traffic, TrafficGenerator) and no_day is None:
             raise ValueError("Argument no_day is not given.")
-        elif isinstance(traffic, TrafficLoader) and no_day is None:
-            no_day = traffic.sim_day
-        else:
-            no_day = int(no_day)
 
         if not isinstance(output_config, OutputConfig):
             raise TypeError("Argument output needs to be OutputConfig type.")
@@ -372,7 +368,7 @@ class Simulation:
             vehicle_classifier = _VehClassPattern()
 
         current_time = traffic.start_time if isinstance(traffic, TrafficLoader) else 0.0
-        end_time = current_time + no_day * 86400.0  # 24*3600
+        end_time = None if no_day is None else current_time + int(no_day) * 86400.0
 
         vehicle_buffer = _VehicleBuffer(output_config, vehicle_classifier, current_time)
         bridge_length = overlap_avoid_distance  # magic number, to avoid vehicle overlap
@@ -418,7 +414,7 @@ class Simulation:
             if not lane_for_calc:
                 raise ValueError("No vehicles in any simulated lane.")
 
-        while current_time <= end_time:
+        while end_time is None or current_time <= end_time:
             lane_for_calc = sorted(lane_for_calc, key=lambda t: t.getNextArrivalTime())
 
             next_arrival_time = lane_for_calc[0].getNextArrivalTime()
