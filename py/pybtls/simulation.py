@@ -9,6 +9,7 @@ from .traffic import TrafficGenerator, TrafficLoader
 from .output import OutputConfig, _OutputManager
 from typing import Union
 from pathlib import Path
+from math import isfinite
 import importlib.metadata as package_metadata
 import multiprocessing
 import numbers
@@ -71,13 +72,13 @@ class Simulation:
             The traffic can be either generated or recorded.
 
         no_day : int, optional\n
-            The number of days to be simulated (in day). If not provided, the number of days will be the same as the recorded traffic (if given). A single-vehicle simulation will ignore this argument.
+            The number of days to be simulated (in day), which must be a positive whole number. If not provided, the number of days will be the same as the recorded traffic (if given). A single-vehicle simulation will ignore this argument.
 
         output_config : OutputConfig, optional\n
             The output configuration. This argument is essential for traffic simulation. A single-vehicle simulation will ignore this argument.
 
         time_step : float, optional\n
-            The calculation time step (in s) for the simulation (about precision). This argument is only used in load effect calculation for traffic simulation. A single-vehicle simulation will ignore this argument.
+            The calculation time step (in s) for the simulation (about precision), which must be finite and positive. This argument is only used in load effect calculation for traffic simulation. A single-vehicle simulation will ignore this argument.
 
         min_gvw : int, optional\n
             The minimum gross vehicle weight (in kN) to be considered in the load effect calculation for traffic simulation. A single-vehicle simulation will ignore this argument.
@@ -111,6 +112,14 @@ class Simulation:
         track_progress : bool, optional\n
             Whether to track the simulation progress. A single-vehicle simulation will ignore this argument. The default is False.
         """
+
+        if isinstance(bridge, Bridge) and traffic is not None:
+            if not isfinite(time_step) or time_step <= 0:
+                raise ValueError("time_step must be finite and positive")
+
+        if traffic is not None and no_day is not None:
+            if not isinstance(no_day, numbers.Real) or no_day <= 0 or no_day % 1 != 0:
+                raise ValueError("no_day must be a positive whole number")
 
         if isinstance(traffic, TrafficLoader):
             lanes = traffic._lanes_vehicles
@@ -353,8 +362,6 @@ class Simulation:
             raise ValueError("Argument no_day is not given.")
         elif isinstance(traffic, TrafficLoader) and no_day is None:
             no_day = traffic.sim_day
-        else:
-            no_day = int(no_day)
 
         if not isinstance(output_config, OutputConfig):
             raise TypeError("Argument output needs to be OutputConfig type.")

@@ -3,6 +3,8 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "Bridge.h"
+#include <cmath>
+#include <stdexcept>
 
 
 //////////////////////////////////////////////////////////////////////
@@ -39,6 +41,8 @@ void CBridge::setLength(double length)
 
 void CBridge::setCalcTimeStep(double calcTimeStep)
 {
+	if (!std::isfinite(calcTimeStep) || calcTimeStep <= 0.0)
+		throw std::invalid_argument("time_step must be finite and positive");
 	m_CalcTimeStep = calcTimeStep;
 }
 
