@@ -105,8 +105,8 @@ class Simulation:
 
         Keyword Arguments
         -----------------
-        overlap_avoid_distance : float, optional\n
-            The minimum chase distance (in m) between two vehicles to avoid overlap (should equal to bridge length). If the bridge argument has an input then no need to specify this argument. The default is 100.0.
+        min_chase_distance : float, optional\n
+            The distance (in m) over which the traffic generator checks that a following vehicle will not catch up with its leader. If the bridge argument has an input, the bridge length is used instead. This argument has no effect on recorded traffic. The default is 100.0.
 
         track_progress : bool, optional\n
             Whether to track the simulation progress. A single-vehicle simulation will ignore this argument. The default is False.
