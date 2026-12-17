@@ -137,6 +137,7 @@ PYBIND11_MODULE(libbtls, m) {
 					fatigue_dict["RAINFLOW_DECIMAL"] = self.Output.Fatigue.RAINFLOW_DECIMAL;
 					fatigue_dict["RAINFLOW_CUTOFF"] = self.Output.Fatigue.RAINFLOW_CUTOFF;
 					fatigue_dict["WRITE_FATIGUE_BUFFER_SIZE"] = self.Output.Fatigue.WRITE_FATIGUE_BUFFER_SIZE;
+					fatigue_dict["WRITE_RAINFLOW_RESIDUALS"] = self.Output.Fatigue.WRITE_RAINFLOW_RESIDUALS;
 					output_dict["Fatigue"] = fatigue_dict;
 
 					attribute_dict["Road"] = road_dict;
@@ -214,6 +215,10 @@ PYBIND11_MODULE(libbtls, m) {
 					config.Output.Fatigue.RAINFLOW_CUTOFF = attribute_dict["Output"]["Fatigue"]["RAINFLOW_CUTOFF"].cast<double>();
 					config.Output.Fatigue.WRITE_FATIGUE_BUFFER_SIZE = attribute_dict["Output"]["Fatigue"]["WRITE_FATIGUE_BUFFER_SIZE"].cast<size_t>();
 
+					py::dict fatigue_dict = attribute_dict["Output"]["Fatigue"].cast<py::dict>();
+					if(fatigue_dict.contains("WRITE_RAINFLOW_RESIDUALS"))
+						config.Output.Fatigue.WRITE_RAINFLOW_RESIDUALS = fatigue_dict["WRITE_RAINFLOW_RESIDUALS"].cast<bool>();
+
 					return config;
 				}
 			));
@@ -285,6 +290,7 @@ PYBIND11_MODULE(libbtls, m) {
 					fatigue_config.def_readwrite("DO_FATIGUE_RAINFLOW", &CConfigDataCore::Output_Config::Fatigue_Config::DO_FATIGUE_RAINFLOW)
 						.def_readwrite("RAINFLOW_DECIMAL", &CConfigDataCore::Output_Config::Fatigue_Config::RAINFLOW_DECIMAL)
 						.def_readwrite("RAINFLOW_CUTOFF", &CConfigDataCore::Output_Config::Fatigue_Config::RAINFLOW_CUTOFF)
+						.def_readwrite("WRITE_RAINFLOW_RESIDUALS", &CConfigDataCore::Output_Config::Fatigue_Config::WRITE_RAINFLOW_RESIDUALS)
 						.def_readwrite("WRITE_FATIGUE_BUFFER_SIZE", &CConfigDataCore::Output_Config::Fatigue_Config::WRITE_FATIGUE_BUFFER_SIZE);
 		py::class_<CConfigDataCore::Time_Config> time_config(cconfigdatacore, "_Time_Config");
 			time_config.def_readonly_static("LONG_TIME", &CConfigDataCore::Time_Config::LONG_TIME);
@@ -293,7 +299,8 @@ PYBIND11_MODULE(libbtls, m) {
 		crainflow.def(py::init<int, double>(), py::arg("decimal"), py::arg("cutoff"))
 			.def("processData", &CRainflow::processData, py::arg("series"))
 			.def("calcCycles", &CRainflow::calcCycles, py::arg("is_final"))
-			.def("getRainflowOutput", &CRainflow::getRainflowOutput);
+			.def("getRainflowOutput", &CRainflow::getRainflowOutput)
+			.def("getResiduals", &CRainflow::getResiduals);
 
 	py::class_<CInfluenceLine> cinfluenceline(m, "_InfluenceLine");
 		cinfluenceline.def(py::init<>())
@@ -319,6 +326,7 @@ PYBIND11_MODULE(libbtls, m) {
 			.def("setCalcTimeStep", &CBridge::setCalcTimeStep, py::arg("time_step"))
 			.def("update", &CBridge::Update, py::arg("next_arrival_time"), py::arg("current_time"))
 			.def("finish", &CBridge::Finish)
+			.def("getEventCount", &CBridge::getEventCount)
 			.def("initializeDataMgr", &CBridge::InitializeDataMgr, py::arg("sim_start_time"));
 	py::class_<CBridgeLane> cbridgelane(m, "_BridgeLane");
 		cbridgelane.def("addLoadEffect", &CBridgeLane::addLoadEffect, py::arg("IL"), py::arg("weight"));

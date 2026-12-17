@@ -1,171 +1,73 @@
 Parallelisation Guide
 =====================
 
-PyBTLS simulations of long return periods (e.g. 100 years × 250 days =
-25 000 simulated days) can be parallelised across CPU cores by chunking
-the timeline into independent day-ranges and running each chunk as a
-separate process.  On a 30-core workstation this gives a near-linear
-speedup — a run that takes 8 hours single-threaded drops to ~16 minutes.
+``Simulation.run(no_core=4)`` can run up to four CPU tasks at once.
+Each queued simulation is normally one task. To share one long generated
+run among several workers, pass ``no_chunk`` to ``add_sim``. The number of
+chunks determines the experiment. The worker count controls scheduling.
 
-Prerequisites
--------------
+One simulation in four chunks
+-----------------------------
 
-The ``seed()`` API must be available (see PR #104 / the ``seed-api``
-branch).  Once merged, call it as:
+Given a configured bridge and a traffic generator with all lanes starting
+at time zero, this example runs four independent 25-day periods.
 
 .. code-block:: python
 
-   import pybtls
-   pybtls.lib.libbtls.seed(42)   # deterministic from here on
+   import pybtls as pb
 
+   def run_study(bridge, traffic):
+       config = pb.OutputConfig()
+       config.set_BM_output(write_summary=True, write_coincident=True)
+       sim = pb.Simulation("results")
+       sim.add_sim(bridge=bridge, traffic=traffic, no_day=100, no_chunk=4,
+                   output_config=config, tag="study", seed=42)
+       sim.run(no_core=4)
+       result = sim.get_output()["study"]
+       maxima = result.read_data("BM_summary")
+       local_maxima = result.read_chunk_data("BM_summary")
+       return maxima, local_maxima
 
-Why day-level parallelism works
+Call ``run_study`` under an ``if __name__ == "__main__":`` guard in a
+Python script so spawned processes can import it safely. Use a fresh
+output directory or a distinct tag for each run.
+
+When to use independent chunks
 -------------------------------
 
-The traffic flow model resets on hourly blocks
-(``FlowGenerator.cpp:updateBlock`` uses ``time % 3600``), so every day
-boundary (multiple of 86 400 s) is a natural seam.  The only coupling
-between consecutive days is:
+Use this option for generated traffic only. Choose a positive whole
+number of days divisible by the chunk count. The length of each chunk
+must also be a whole number of the requested block maximum periods,
+peaks-over-threshold counter periods and statistics intervals.
 
-* **Vehicles mid-bridge at midnight** — a truck crossing a 50 m bridge
-  at 80 km/h is on it for ~2.3 s.  This is handled by the *warmup
-  buffer* described below.
-* **Event-manager state** (running block-max, POT counters) — these are
-  accumulated per-chunk and merged post-hoc.
+Each chunk starts with an empty bridge and independent traffic. Arrivals
+at the cutoff count in traffic totals. Bridge calculations stop at the
+cutoff, so a vehicle arriving exactly then has no time to cross. A
+vehicle already on the bridge can have its peak or event truncated.
+There is no warm-up period or transfer of traffic, vehicles or events
+to the next chunk. Use a continuous run (omit ``no_chunk`` or pass 1)
+when a crossing, queue or event must continue across a boundary.
 
-Neither of these requires the chunks to run in sequence.
+For a fixed configuration, master seed and chunk count, changing
+``no_core`` leaves the random streams unchanged. A different chunk count
+changes the streams and the boundaries. To reproduce an unseeded chunked
+run, record ``result.master_seed``. Compare timings using the same chunk
+count and include startup and output reading costs. Small jobs may run
+faster on one core.
 
+Reading results
+---------------
 
-Recipe
-------
+Each chunk writes its own files under ``results/study/chunk_000``,
+``chunk_001`` and so on. Keep these directories together.
+``read_chunk_data(key)`` returns one dictionary per chunk with local
+timestamps and indices. ``read_data(key)`` merges the tables on demand
+in chronological order. It offsets times and indices, including those
+for coincident effects, without filling missing observations. Cumulative
+event statistics are reconstructed from rounded text summaries, so
+allow for rounding error.
 
-The ``seed`` parameter on ``Simulation.add_sim()`` does the heavy
-lifting.  Add one sim per chunk, each with its own seed, then call
-``run()`` with the desired core count:
-
-.. code-block:: python
-
-   from pybtls import Simulation, Bridge, TrafficGenerator, OutputConfig
-
-   MASTER_SEED    = 12345
-   TOTAL_DAYS     = 25000     # e.g. 100 years × 250 days
-   N_CHUNKS       = 30        # match your core count
-   DAYS_PER_CHUNK = TOTAL_DAYS // N_CHUNKS
-
-   # Set up bridge, traffic, output config as usual
-   bridge  = Bridge(...)
-   traffic = TrafficGenerator(...)
-   output  = OutputConfig(...)
-
-   sim = Simulation(output_dir="./parallel_run")
-
-   for i in range(N_CHUNKS):
-       sim.add_sim(
-           bridge=bridge,
-           traffic=traffic,
-           no_day=DAYS_PER_CHUNK,
-           output_config=output,
-           seed=MASTER_SEED + i,      # unique deterministic stream
-           tag=f"chunk_{i:03d}",
-       )
-
-   sim.run(no_core=N_CHUNKS)          # maps across Pool workers
-
-   # Each chunk's output is in sim.get_output()["chunk_000"], etc.
-   # Merge POT / BlockMax / Stats post-hoc (see below).
-
-Because each chunk is seeded differently, the traffic in chunk 0 is
-statistically independent of chunk 1 — as if they were different
-stretches of a very long traffic stream.  The flow model's hourly
-pattern repeats identically in every chunk (same hour-of-day profile),
-so the merged result has the same distributional properties as a
-single sequential run.
-
-
-The warmup buffer
-^^^^^^^^^^^^^^^^^
-
-Each chunk starts ``WARMUP_SECS`` before its target window.  During
-the warmup, vehicles enter the bridge and the event manager begins
-tracking — but the results from the warmup period are discarded before
-returning.  This ensures that at the chunk boundary the bridge is
-realistically populated rather than empty.
-
-``WARMUP_SECS`` only needs to exceed the maximum bridge crossing time.
-For a 100 m bridge at 60 km/h that is ~6 s; a conservative 60 s
-covers any realistic span.  The cost is negligible — 60 s of warmup
-per 250-day chunk is 0.0003 % overhead.
-
-
-Reproducibility
-^^^^^^^^^^^^^^^
-
-+-----------------------------------------+------------------+
-| Scenario                                | Reproducible?    |
-+=========================================+==================+
-| Single run, no ``seed()``               | No (same as      |
-|                                         | today)           |
-+-----------------------------------------+------------------+
-| Single run, ``seed(42)``                | Yes              |
-+-----------------------------------------+------------------+
-| Parallel, no ``seed()``                 | No (each worker  |
-|                                         | auto-seeds from  |
-|                                         | ``random_device``|
-|                                         | — different but  |
-|                                         | independent)     |
-+-----------------------------------------+------------------+
-| Parallel, ``seed(master + chunk_id)``   | Yes              |
-+-----------------------------------------+------------------+
-
-If ``seed()`` is never called, every spawned worker process loads
-``libbtls`` fresh, which triggers ``std::random_device`` to seed the
-Mersenne Twister independently.  The result is non-reproducible but
-statistically valid — exactly the same behaviour as a single unseeded
-run, just faster.
-
-
-Merging results
-^^^^^^^^^^^^^^^
-
-After the parallel run, each chunk returns its own:
-
-* **POT events** — concatenate the per-chunk event lists.  For coincident
-  output, keep the chunk identifier alongside ``Index`` because
-  event numbering restarts in each chunk.  Several effects can exceed
-  their thresholds in the same event.
-* **Block maxima** — if a block boundary falls inside a chunk, that
-  chunk's block-max is final.  If the block spans two chunks (unlikely
-  when chunks are ≥ 1 day and blocks are also ≥ 1 day), take the
-  per-load-effect maximum across the two partial blocks.  For coincident
-  output, keep the entire row for the largest absolute maximum of each
-  effect, taking the later observation on a tie.  Ignore missing values
-  unless every row is missing.  The files round to three decimal places,
-  so distinct maxima can appear equal.  Keep whole blocks in one chunk
-  when the exact choice of observation matters.
-* **Running statistics** — online-moment accumulators (mean, M2, M3,
-  M4) can be combined across chunks using the parallel version of
-  Welford's algorithm.  See the ``CEventStatistics`` accumulator in
-  the C++ API docs.
-* **Fatigue rainflow** — the cycle-range histograms are additive:
-  sum the cycle counts for each range bin across chunks.
-
-
-Scaling expectations
-^^^^^^^^^^^^^^^^^^^^
-
-Day-level parallelism is embarrassingly parallel (no synchronisation,
-no shared memory).  The overhead per worker is:
-
-* Process spawn: ~0.5 s (one-time, amortised over hours of work)
-* Warmup: ~60 s of extra simulation per chunk
-* Merge: sub-second for concatenation + max
-
-Expected speedup on *N* cores:
-
-.. math::
-
-   \text{speedup} \approx N \times \frac{T_\text{chunk}}{T_\text{chunk} + T_\text{warmup}}
-
-For a 250-day chunk, ``T_chunk`` is minutes to hours and
-``T_warmup`` is ~60 s — the fraction is effectively 1.  So 30 cores
-→ ~30× speedup.
+Rainflow cycle counting requires the remaining turning points from
+each chunk. Keep the ``FRR_*.txt`` files with the corresponding histograms.
+The reader closes the combined residual sequence once. This calculation
+cannot restore a crossing that was truncated at a boundary.

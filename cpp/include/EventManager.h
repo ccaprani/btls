@@ -97,6 +97,9 @@ public:
 	 */
 	void Finish();
 
+	/// @brief Number of loading events, including those below every POT threshold.
+	int getEventCount() const { return m_NoEvents; }
+
 	/**
 	 * @brief Update the running maxima for the current event.
 	 *
