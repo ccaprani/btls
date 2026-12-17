@@ -1,4 +1,5 @@
 #include "VehicleTrafficFile.h"
+#include <stdexcept>
 
 
 CVehicleTrafficFile::CVehicleTrafficFile(CVehicleClassification_sp pVC, 
@@ -28,11 +29,7 @@ void CVehicleTrafficFile::Read(std::filesystem::path file, int filetype)
 {
 	std::ifstream inFile(file, std::ios::in); // Since C++17, can directly use std::filesystem::path
 	if (!inFile)	// check to see if file was created
-	{
-		std::cout << "Input traffic file: " << file << " could not be opened" << std::endl;
-		system("PAUSE");
-		exit(1);
-	}
+		throw std::runtime_error("Input traffic file could not be opened: " + file.string());
 
 	std::string str;
 	while(std::getline(inFile, str))	// Improved reading loop

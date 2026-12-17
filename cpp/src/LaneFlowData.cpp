@@ -1,4 +1,5 @@
 #include "LaneFlowData.h"
+#include <stdexcept>
 
 
 CLaneFlowData::CLaneFlowData(CConfigDataCore& config)
@@ -29,7 +30,7 @@ void CLaneFlowData::ReadDataIn()
 void CLaneFlowData::ReadLaneFlow(std::string file)
 {
 	if (!m_CSV.OpenFile(file, ","))
-		return;
+		throw std::runtime_error("Lane flow file could not be opened: " + file);
 	std::string line;
 
 	// get first line and check if it the old file type or the new file type

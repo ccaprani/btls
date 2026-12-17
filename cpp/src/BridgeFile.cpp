@@ -1,4 +1,5 @@
 #include "BridgeFile.h"
+#include <stdexcept>
 
 
 CBridgeFile::CBridgeFile(CConfigDataCore& config, std::vector<CInfluenceLine> vDiscreteIL, 
@@ -17,11 +18,7 @@ void CBridgeFile::ReadBridges(std::string file, std::vector<CInfluenceLine> vDis
 {
 
 	if( !m_CSV.OpenFile(file, ",") )
-	{
-		std::cerr << "***ERROR: Bridge file could not be opened" << std::endl;
-		system("PAUSE");
-		exit( 1 );
-	}
+		throw std::runtime_error("Bridge file could not be opened: " + file);
 	std::string line;
 
 	while (GetNextDataLine(line))	// while another bridge
@@ -53,11 +50,7 @@ double CBridgeFile::ReadLoadEffect(CBridge_sp pBridge, std::vector<CInfluenceLin
 	GetNextDataLine(line); // m_CSV.getline(line);
 
 	if( m_CSV.getnfield() < 2 )
-	{
-		std::cerr << "***ERROR: Bridge definition wrong at: " << line << std::endl;
-		system("PAUSE");
-		exit( 1 );
-	}
+		throw std::invalid_argument("Bridge definition wrong at: " + line);
 	int index = m_CSV.stringToInt( m_CSV.getfield(0) );
 	int type = m_CSV.stringToInt( m_CSV.getfield(1) );	
 	double threshold = 0.0;

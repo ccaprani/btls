@@ -2,6 +2,8 @@
 // the main file for the BridgeTrafficLoadSim Build
 
 #include "PrepareSim.h"
+#include <exception>
+#include <iostream>
 
 #ifdef WIN_DEBUG
 // for tracking memory leaks
@@ -29,6 +31,14 @@ int main()
 	_CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDOUT);
 	#endif
 
-	run("BTLSin.txt");
-	return 1;
+	try
+	{
+		run("BTLSin.txt");
+		return 0;
+	}
+	catch (const std::exception& e)
+	{
+		std::cerr << "*** ERROR: " << e.what() << std::endl;
+		return 1;
+	}
 }

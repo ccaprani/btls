@@ -4,6 +4,7 @@
 
 #include "Event.h"
 #include "ConfigData.h"
+#include <stdexcept>
 
 using Time = CConfigDataCore::Time_Config;
 
@@ -204,10 +205,7 @@ void CEvent::writeToFile(std::string file)
     
 	// check to see if file was created
 	if( !outFile )
-	{
-		std::cerr << "Event file could not be opened" << std::endl;
-		exit( 1 );
-	}
+		throw std::runtime_error("Event file could not be opened: " + file);
 
 	outFile << m_EventID << std::endl;
 //	outFile.close();
@@ -224,10 +222,8 @@ void CEvent::writeEffect(size_t k, std::string file, bool trucks)
 	std::ofstream outFile( file.c_str(), std::ios::app );
     
 	// check to see if file was created
-	if( !outFile ){
-		std::cerr << "File could not be opened" << std::endl;
-		exit( 1 );
-	}
+	if( !outFile )
+		throw std::runtime_error("Event file could not be opened: " + file);
 
 	double val, time, dist;			size_t nTks;
 	std::ostringstream oStr;

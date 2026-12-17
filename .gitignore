@@ -2,6 +2,7 @@
 .DS_Store
 bin
 build
+build-standalone
 pybtls.egg*
 __pycache__
 *.so

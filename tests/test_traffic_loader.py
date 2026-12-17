@@ -108,6 +108,13 @@ def test_traffic_loader_empty_lane_sim_still_processes_vehicles(tmp_path):
     assert len(df) == len(lane2), f"only {len(df)} of {len(lane2)} processed"
 
 
+def test_missing_traffic_file_raises(tmp_path):
+    # Previously the engine called exit(1) and closed the interpreter.
+    loader = pb.TrafficLoader(no_lane=1)
+    with pytest.raises(RuntimeError, match="could not be opened"):
+        loader.add_traffic(tmp_path / "missing.txt", traffic_format=4)
+
+
 @pytest.mark.parametrize("active_lane", [[0], [3]], ids=["lane_0", "lane_3"])
 def test_add_sim_active_lane_range(tmp_path, active_lane):
     # Lanes 0 and 3 are outside the two-lane recording

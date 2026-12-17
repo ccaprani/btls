@@ -1,4 +1,5 @@
 #include "VehModelDataGrave.h"
+#include <stdexcept>
 
 
 CVehModelDataGrave::CVehModelDataGrave(CConfigDataCore& config, CVehicleClassification_sp pVC, CLaneFlowComposition lfc)
@@ -230,11 +231,7 @@ void CVehModelDataGrave::ReadFile_AW23()
 {
 	std::filesystem::path file = m_Path / "AW2&3.csv";
 	if( !m_CSV.OpenFile(file.string(), ",") )
-	{
-		std::cerr << "***ERROR: " << std::filesystem::weakly_canonical(file) << " file could not be opened" << std::endl;
-		system("PAUSE");
-		exit( 1 );
-	}
+		throw std::runtime_error("Grave parameter file could not be opened: " + std::filesystem::weakly_canonical(file).string());
 
 	for (int iTruck = 2; iTruck <= 3; iTruck++)	// for each truck type
 	{
@@ -271,11 +268,7 @@ void CVehModelDataGrave::ReadFile_AW45()
 {
 	std::filesystem::path file = m_Path / "AW4&5.csv";
 	if( !m_CSV.OpenFile(file.string(), ",") )
-	{
-		std::cerr << "***ERROR: " << std::filesystem::weakly_canonical(file) << " file could not be opened" << std::endl;
-		system("PAUSE");
-		exit( 1 );
-	}
+		throw std::runtime_error("Grave parameter file could not be opened: " + std::filesystem::weakly_canonical(file).string());
 
 	for (int iTruck = 4; iTruck <= 5; iTruck++)	// for each truck type
 	{
@@ -302,11 +295,7 @@ void CVehModelDataGrave::ReadFile_AS()
 {
 	std::filesystem::path file = m_Path / "ASall.csv";
 	if( !m_CSV.OpenFile(file.string(), ",") )
-	{
-		std::cerr << "***ERROR: " << std::filesystem::weakly_canonical(file) << " file could not be opened" << std::endl;
-		system("PAUSE");
-		exit( 1 );
-	}
+		throw std::runtime_error("Grave parameter file could not be opened: " + std::filesystem::weakly_canonical(file).string());
 
 	for (int iTruck = 2; iTruck <= 5; iTruck++)	// for each truck type
 	{
@@ -417,11 +406,7 @@ void CVehModelDataGrave::ReadFile_GVW()
 {
 	std::filesystem::path file = m_Path / "GVWpdf.csv";
 	if( !m_CSV.OpenFile(file.string(), ",") )
-	{
-		std::cerr << "***ERROR: " << std::filesystem::weakly_canonical(file) << " file could not be opened" << std::endl;
-		system("PAUSE");
-		exit( 1 );
-	}
+		throw std::runtime_error("Grave parameter file could not be opened: " + std::filesystem::weakly_canonical(file).string());
 
 	std::string line;
 	CMultiModalNormal temp;
