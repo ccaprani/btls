@@ -52,8 +52,10 @@ void CVehicleTrafficFile::Read(std::filesystem::path file, int filetype)
 void CVehicleTrafficFile::AssignTraffic(std::vector<CVehicle_sp> vVehicles)
 {
 	m_vVehicles = vVehicles;
-	for (CVehicle_sp pVeh : m_vVehicles)
+	for (CVehicle_sp& pVeh : m_vVehicles)
 	{
+		if (m_UseConstSpeed)	// the speed override must not alter the caller's vehicles
+			pVeh = std::make_shared<CVehicle>(*pVeh);
 		m_pVehClassification->setClassification(pVeh);
 	}
 	AnalyseTraffic();

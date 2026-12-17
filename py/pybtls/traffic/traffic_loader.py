@@ -91,7 +91,7 @@ class TrafficLoader:
             4: MON format.
 
         use_average_speed : bool, optional\n
-            Whether to use the average speed of the vehicle. \n
+            Apply the arithmetic mean speed of the input vehicles to every vehicle.\n
             The default is False.
 
         use_const_speed : bool, optional\n
@@ -130,7 +130,10 @@ class TrafficLoader:
             self._vehicle_classifier = 1
 
         traffic_data = _VehicleTrafficFile(
-            vehicle_classifier, use_const_speed, use_average_speed, const_speed_value
+            vehicle_classifier,
+            use_const_speed or use_average_speed,  # enable the C++ speed override
+            use_average_speed,
+            const_speed_value,
         )
 
         if isinstance(traffic, (Path, str)):

@@ -108,6 +108,40 @@ def test_traffic_loader_empty_lane_sim_still_processes_vehicles(tmp_path):
     assert len(df) == len(lane2), f"only {len(df)} of {len(lane2)} processed"
 
 
+@pytest.mark.parametrize("source", ["file", "list"])
+@pytest.mark.parametrize(
+    "options, expected",
+    [
+        ({}, [10.0, 20.0]),
+        ({"use_average_speed": True}, [15.0, 15.0]),
+        ({"use_const_speed": True, "const_speed_value": 36.0}, [10.0, 10.0]),
+    ],
+)
+def test_recorded_speed_modes(tmp_path, source, options, expected):
+    vehicles = [make_vehicle(1.0, 100.0, 10.0), make_vehicle(2.0, 100.0, 20.0)]
+    loader = pb.TrafficLoader(no_lane=1)
+    if source == "file":
+        path = tmp_path / "recording.txt"
+        pb.garage.write_garage_file(vehicles, path, 4)
+        loader.add_traffic(path, traffic_format=4, **options)
+    else:
+        loader.add_traffic(vehicles, **options)
+
+    (lane,) = loader._get_traffic_loader()
+    assert [lane.getNextVehicle().get_velocity() for _ in vehicles] == pytest.approx(
+        expected
+    )
+    # The override applies to the replay, not to the caller's vehicles.
+    assert [v.get_velocity() for v in vehicles] == [10.0, 20.0]
+
+
+def test_speed_overrides_are_mutually_exclusive():
+    loader = pb.TrafficLoader(no_lane=1)
+    with pytest.raises(ValueError, match="cannot both be True"):
+        loader.add_traffic(
+            [make_vehicle(1.0, 100.0)], use_average_speed=True, use_const_speed=True
+        )
+
 @pytest.mark.parametrize("active_lane", [[0], [3]], ids=["lane_0", "lane_3"])
 def test_add_sim_active_lane_range(tmp_path, active_lane):
     # Lanes 0 and 3 are outside the two-lane recording
