@@ -2,6 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+#include <stdexcept>
 #include "Bridge.h"
 
 
@@ -160,10 +161,10 @@ void CBridge::AddVehicle(const CVehicle_sp& pVeh)
 	pLocalVeh->setBridgeLaneNo(iLane);	// bridge lanes in global lane numbering
 
 	// update pointer to local store and save
-	if(iLane > m_NoLanes)
-		std::cout << "***ERROR: Veh - lane: " << pLocalVeh->getLocalLane()
-			<< " direction: " << pLocalVeh->getDirection()
-			<< " cannot be added as no. lanes is " << m_vLanes.size() << std::endl;
+	if(iLane >= m_NoLanes)
+		throw std::runtime_error("Vehicle in lane " + std::to_string(pLocalVeh->getLocalLane())
+			+ ", direction " + std::to_string(pLocalVeh->getDirection()) + " cannot be added: the bridge has "
+			+ std::to_string(m_NoLanes) + " lanes");
 	// Lanes are out of order due to sorting above
 	for (size_t i = 0; i < m_NoLanes; i++)
 	{

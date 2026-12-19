@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include <fstream>
+#include <stdexcept>
 #include "Vehicle.h"
 #include "ConfigData.h"
 
@@ -849,15 +850,12 @@ size_t CVehicle::getLocalLane()
 // Cumulative lane number on the road, 1-based
 size_t CVehicle::getGlobalLane(size_t nRoadLanes)
 {
+	if (m_Lane == 0 || (m_Dir != 1 && m_Dir != 2) || (m_Dir == 2 && m_Lane > nRoadLanes))
+		throw std::runtime_error("Vehicle in lane " + std::to_string(m_Lane) + ", direction "
+			+ std::to_string(m_Dir) + " does not fit a road of " + std::to_string(nRoadLanes) + " lanes");
 	if (m_Dir == 1)
 		return m_Lane;
-	else if (m_Dir == 2 && m_Lane <= nRoadLanes)
-		return nRoadLanes - m_Lane + 1;
-	else
-	{
-		std::cout << "**** Warning: Lane error Vehicle " << m_Head << std::endl;
-		return 1;
-	}
+	return nRoadLanes - m_Lane + 1;
 }
 
 size_t CVehicle::getDirection()
