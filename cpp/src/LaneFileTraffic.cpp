@@ -1,5 +1,6 @@
 #include "LaneFileTraffic.h"
 #include "ConfigData.h"
+#include <utility>
 
 
 CLaneFileTraffic::CLaneFileTraffic(void)
@@ -16,25 +17,13 @@ CLaneFileTraffic::~CLaneFileTraffic(void)
 
 CVehicle_sp CLaneFileTraffic::GetNextVehicle()
 {
-	if(m_vVehicles.empty())	
+	if(GetNoVehicles() == 0)
 		return nullptr;
 
-	// store pointer to vehicle
-	CVehicle_sp pVeh = m_vVehicles.front();
-
-	// delete entry in vector
-	m_vVehicles.erase(m_vVehicles.begin());
-	// check now if no vehicles left
-	if(m_vVehicles.empty())
-		m_NextArrivalTime = CConfigDataCore::Time_Config::LONG_TIME;
-	else
-	{
-		// set next arrival time and vehicle pointer
-		m_pNextVeh = m_vVehicles.front();
-		m_NextArrivalTime = m_pNextVeh->getTime();
-	}
-	
-	// return pointer
+	// Release this slot without shifting every remaining vehicle.
+	CVehicle_sp pVeh = std::move(m_vVehicles[m_NextIndex++]);
+	m_pNextVeh = GetNoVehicles() ? m_vVehicles[m_NextIndex] : nullptr;
+	m_NextArrivalTime = m_pNextVeh ? m_pNextVeh->getTime() : CConfigDataCore::Time_Config::LONG_TIME;
 	return pVeh;
 }
 
@@ -51,5 +40,6 @@ void CLaneFileTraffic::addVehicle(CVehicle_sp pVeh)
 
 void CLaneFileTraffic::setFirstArrivalTime()
 {
-	m_NextArrivalTime = m_vVehicles.front()->getTime();
+	if(GetNoVehicles() > 0)
+		m_NextArrivalTime = m_vVehicles[m_NextIndex]->getTime();
 }

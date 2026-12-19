@@ -1,4 +1,5 @@
 #include "InfluenceLine.h"
+#include <algorithm>
 
 
 CInfluenceLine::CInfluenceLine(void)
@@ -116,21 +117,21 @@ void CInfluenceLine::setWeight(double weight)
 
 double CInfluenceLine::getDiscreteOrdinate(double x)
 {
-	int i = 0;
 	// right at the end of the IL
 	if(x >= m_Length - 0.001 && x <= m_Length + 0.001)
-		return m_vOrdinate.at(m_NoPoints-1);
+		return m_vOrdinate[m_NoPoints-1];
 	// not on the IL
-	else if(x < m_vDistance.at(0) || x > m_Length)
+	else if(x < m_vDistance[0] || x > m_Length)
 		return 0.0;
 	// On the IL, but not at the end
 	else
 	{
-		while(x >= m_vDistance.at(i)) i++;	// find the index
-		double deltaX = m_vDistance.at(i) - m_vDistance.at(i-1);
-		double ord1 = m_vOrdinate.at(i-1);
-		double ord2 = m_vOrdinate.at(i);
-		double ordinate = ord1 + (x-m_vDistance.at(i-1))/deltaX*(ord2-ord1);
+		// first index with m_vDistance[i] > x - same as the former linear scan
+		size_t i = std::upper_bound(m_vDistance.begin(), m_vDistance.end(), x) - m_vDistance.begin();
+		double deltaX = m_vDistance[i] - m_vDistance[i-1];
+		double ord1 = m_vOrdinate[i-1];
+		double ord2 = m_vOrdinate[i];
+		double ordinate = ord1 + (x-m_vDistance[i-1])/deltaX*(ord2-ord1);
 		return ordinate;
 	}
 }
