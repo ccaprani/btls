@@ -179,6 +179,25 @@ def test_impossible_class_does_not_fall_back_to_another_class(tmp_path):
     assert Path.cwd() == cwd
 
 
+def test_garage_resamples_among_vehicles_with_the_same_axle_count():
+    # One light vehicle of a rare axle count among 30,000 others: a pick from the whole
+    # garage finds it within 10,000 resamples about 28 % of the time, a pick among the
+    # vehicles with that axle count at once. The replacement is that vehicle.
+    light, heavy = _vehicle(30, (4.0, 1.3, 1.3)), _vehicle(60, (4.0, 1.3, 1.3))
+    traffic = _traffic(_garage([_vehicle(20, (4.0,))] * 30000 + [heavy] * 30 + [light]))
+    original = _sample(traffic, 20000)
+    traffic.set_gvm_limit(40, **_limit())
+    limited = _sample(traffic, 20000)
+    assert sum(v.get_gvw() > 40 * 9.81 for v in original) > 5
+    for v, w in zip(original, limited):
+        assert w.get_no_axles() == v.get_no_axles()
+        assert w.get_time() == v.get_time()
+        if v.get_gvw() > 40 * 9.81:
+            assert w.get_axle_weights() == light.get_axle_weights()
+        else:
+            assert w.get_axle_weights() == v.get_axle_weights()
+
+
 @pytest.mark.parametrize(
     "name, value",
     [
