@@ -427,6 +427,10 @@ class Simulation:
             if (
                 vehicle is None
             ):  # This is to skip the empty (NoneType) vehicle at the end of Read&Sim
+                # The recorded traffic has run out and next_arrival_time is LONG_TIME:
+                # run the bridge on until it is empty, as doSimulation in PrepareSim.cpp does.
+                if isinstance(bridge, Bridge):
+                    load_calc.update(next_arrival_time, current_time)
                 break
 
             vehicle_buffer.addVehicle(vehicle)
