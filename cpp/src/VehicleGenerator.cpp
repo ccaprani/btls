@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "VehicleGenerator.h"
+#include <algorithm>
 #include <stdexcept>
 
 
@@ -45,10 +46,13 @@ void CVehicleGenerator::update(CFlowModelData_sp pFMD, size_t direction)
 }
 
 void CVehicleGenerator::setGVMLimit(double limit, double adherenceProbability, double adherenceCoV,
-	double uptime, double tolerance, double uncertainty)
+	double uptime, double tolerance, double uncertainty, size_t minAxles, size_t maxAxles)
 {
-	m_Enforcement.emplace(limit, CAdherence(adherenceProbability, adherenceCoV),
-		CDetection(uptime, tolerance, uncertainty));
+	m_GVMLimits.erase(std::remove_if(m_GVMLimits.begin(), m_GVMLimits.end(),
+		[=](const GVMLimit& l) { return l.minAxles <= maxAxles && minAxles <= l.maxAxles; }),
+		m_GVMLimits.end());
+	m_GVMLimits.push_back({minAxles, maxAxles, CEnforcement(limit,
+		CAdherence(adherenceProbability, adherenceCoV), CDetection(uptime, tolerance, uncertainty))});
 }
 
 CVehicle_sp CVehicleGenerator::Generate(size_t iHour)
@@ -62,11 +66,15 @@ CVehicle_sp CVehicleGenerator::Generate(size_t iHour)
 	m_RNG.setResampling(false);
 	GenerateVehicle(pVeh);
 
-	if (!m_Enforcement)
+	const size_t nAxles = pVeh->getNoAxles();
+	const auto limit = std::find_if(m_GVMLimits.begin(), m_GVMLimits.end(),
+		[nAxles](const GVMLimit& l) { return l.minAxles <= nAxles && nAxles <= l.maxAxles; });
+	if (limit == m_GVMLimits.end())
 		return pVeh;
+	const CEnforcement& enforcement = limit->enforcement;
 
 	m_RNG.setResampling(true);
-	if (m_Enforcement->acceptVehicle(*pVeh, m_RNG))
+	if (enforcement.acceptVehicle(*pVeh, m_RNG))
 		return pVeh;
 
 	// Keep this arrival's class. Garage entries can differ in both axle count and pattern.
@@ -77,7 +85,7 @@ CVehicle_sp CVehicleGenerator::Generate(size_t iHour)
 		pVeh = std::make_shared<CVehicle>();
 		GenerateVehicle(pVeh);
 		if (pVeh->getNoAxles() == *m_ResampleAxles && pVeh->getClass() == vehClass
-			&& m_Enforcement->acceptVehicle(*pVeh, m_RNG))
+			&& enforcement.acceptVehicle(*pVeh, m_RNG))
 			return pVeh;
 	}
 

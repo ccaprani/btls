@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <limits>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -63,16 +64,23 @@ public:
 	CVehicle_sp Generate(size_t iHour);
 
 	/**
-	 * @brief Apply a common gross mass restriction to generated vehicles.
+	 * @brief Apply a gross mass restriction to generated vehicles with minAxles to maxAxles axles.
+	 *
+	 * By default the limit applies to every vehicle. It replaces any limit set before whose
+	 * axle range overlaps its own, so disjoint ranges give each range its own limit.
+	 * Vehicles outside every range are not restricted.
 	 * @param[in] limit Posted limit, expressed as a weight in kN.
 	 * @param[in] adherenceProbability Probability of applying a loading threshold.
 	 * @param[in] adherenceCoV Coefficient of variation of that threshold.
 	 * @param[in] uptime Fraction of time enforcement is active.
 	 * @param[in] tolerance Nominal enforcement tolerance (kN).
 	 * @param[in] uncertainty Standard deviation of the enforcement error (kN).
+	 * @param[in] minAxles Fewest axles of the vehicles the limit applies to.
+	 * @param[in] maxAxles Most axles of the vehicles the limit applies to.
 	 */
 	void setGVMLimit(double limit, double adherenceProbability, double adherenceCoV,
-		double uptime, double tolerance, double uncertainty);
+		double uptime, double tolerance, double uncertainty,
+		size_t minAxles = 0, size_t maxAxles = std::numeric_limits<size_t>::max());
 
 	/**
 	 * @brief Refresh the generator's view of the flow model data.
@@ -129,7 +137,14 @@ protected:
 	std::optional<size_t> m_ResampleAxles;       ///< Preserve the axle count on a replacement draw.
 
 private:
-	std::optional<CEnforcement> m_Enforcement;
+	/// @brief A posted limit and the axle counts it applies to.
+	struct GVMLimit
+	{
+		size_t minAxles;
+		size_t maxAxles;
+		CEnforcement enforcement;
+	};
+	std::vector<GVMLimit> m_GVMLimits;
 	static constexpr size_t MAX_RESAMPLES = 10000;
 	bool m_bCar = false;                         ///< Car or truck selected for this arrival.
 

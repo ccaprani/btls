@@ -242,3 +242,52 @@ def test_weight_sum_roundoff_at_limit(params):
     traffic = _traffic(pb.VehicleGenNominal(_vehicle(44), [0, 0]))
     traffic.set_gvm_limit(44, **params)
     assert _sample(traffic, 1)[0].get_gvw() == pytest.approx(44 * 9.81)
+
+
+def test_limit_on_an_axle_range_leaves_other_vehicles_alone():
+    vehicles = [_vehicle(m, s) for s in ((4.0,), (4.0, 1.3)) for m in (30, 60)]
+    traffic = _traffic(_garage(vehicles), cars=20)
+    before = _sample(traffic, 300)
+    traffic.set_gvm_limit(40, **_limit(), max_axles=2)
+    after = _sample(traffic, 300)
+    assert any(v.get_no_axles() == 3 and v.get_gvw() > 40 * 9.81 for v in before)
+    for original, accepted in zip(before, after):
+        assert accepted.get_time() == original.get_time()
+        assert accepted.get_no_axles() == original.get_no_axles()
+        if original.get_no_axles() == 3 or original.get_gvw() <= 40 * 9.81:
+            assert accepted.get_axle_weights() == original.get_axle_weights()
+        else:
+            assert accepted.get_gvw() <= 40 * 9.81
+
+
+def test_each_axle_range_has_its_own_limit():
+    vehicles = [_vehicle(m, s) for s in ((4.0,), (4.0, 1.3)) for m in (30, 45, 60)]
+    traffic = _traffic(_garage(vehicles))
+
+    def masses(traffic):
+        sample = _sample(traffic, 3000)
+        return {n: {round(v.get_gvw() / 9.81) for v in sample if v.get_no_axles() == n} for n in (2, 3)}
+
+    traffic.set_gvm_limit(40, **_limit(), max_axles=2)
+    traffic.set_gvm_limit(50, **_limit(), min_axles=3)
+    assert masses(traffic) == {2: {30}, 3: {30, 45}}
+    assert masses(pickle.loads(pickle.dumps(traffic))) == {2: {30}, 3: {30, 45}}
+    traffic.set_gvm_limit(35, **_limit(), min_axles=3)  # replaces the limit from three axles
+    assert masses(traffic) == {2: {30}, 3: {30}}
+    traffic.set_gvm_limit(50, **_limit())  # replaces both
+    assert masses(traffic) == {2: {30, 45}, 3: {30, 45}}
+
+
+@pytest.mark.parametrize(
+    "axles, error",
+    [
+        (dict(min_axles=-1), ValueError),
+        (dict(min_axles=3, max_axles=2), ValueError),
+        (dict(min_axles=2.0), TypeError),
+        (dict(max_axles=True), TypeError),
+        (dict(min_axles=None), TypeError),
+    ],
+)
+def test_invalid_axle_range(axles, error):
+    with pytest.raises(error, match="axles"):
+        pb.TrafficGenerator(no_lane=1).set_gvm_limit(40, **_limit(), **axles)
