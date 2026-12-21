@@ -55,7 +55,7 @@ def main():
     vehicle.set_axle_widths([2.0, 2.0, 2.0])
 
     vehicle_gen_Nominal = pb.VehicleGenNominal(
-        nominal_vehicle=vehicle, COV_list=[1.0, 0.1]
+        nominal_vehicle=vehicle, kernel_scales=[1.0, 0.1]
     )
 
     # set the Grave vehicle generator

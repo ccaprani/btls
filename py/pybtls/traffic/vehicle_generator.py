@@ -18,6 +18,7 @@ from ..lib.BTLS import (
 from .lfc import LaneFlowComposition
 from ..garage.read import read_garage_file
 from typing import Literal, Union
+import warnings
 from pathlib import Path
 import importlib.resources as pkg_resources
 
@@ -25,7 +26,14 @@ __all__ = ["VehicleGenNominal", "VehicleGenGrave", "VehicleGenGarage"]
 
 
 class VehicleGenNominal:
-    def __init__(self, nominal_vehicle: Vehicle, COV_list: list[float], **kwargs):
+    def __init__(
+        self,
+        nominal_vehicle: Vehicle,
+        kernel_scales: list[float] = None,
+        *,
+        COV_list: list[float] = None,
+        **kwargs,
+    ):
         """
         The VehicleGenNominal instance in Python stores the data for creating a CVehicleGenNominal instance in C++.\n
         All heavy vehicles will be generated based on the intput nominal vehicle.
@@ -35,11 +43,27 @@ class VehicleGenNominal:
         nominal_vehicle : Vehicle\n
             Nominal vehicle.
 
-        COV_list : list[float]\n
-            Relative spreads for axle weight and axle spacing, in that order.
-            For the normal kernel these are coefficients of variation. For the
-            default triangular kernel they are fractional half-widths, so the
-            coefficient of variation is the supplied value divided by sqrt(6).
+        kernel_scales : list[float]\n
+            Relative scales of the kernel for axle weight and axle spacing, in
+            that order. Each axle weight (spacing) is sampled about its nominal
+            value with a scale equal to the nominal value times this factor.
+            Its meaning depends on the kernel:
+
+            - normal kernel (``kernel_type=0``): the factor is the coefficient
+              of variation;
+            - triangular kernel (``kernel_type=1``, the default): the factor is
+              the half-width of the base of the symmetric triangle divided by
+              the nominal value, so the coefficient of variation is the factor
+              divided by sqrt(6).
+
+            For example, a nominal axle weight of 100 kN with a triangular
+            factor of 0.10 gives axle weights between 90 and 110 kN, with a
+            coefficient of variation of 0.10 / sqrt(6), about 4.08%. A factor
+            of zero keeps that quantity at its nominal value.
+
+        COV_list : list[float], optional\n
+            Deprecated name of ``kernel_scales``, kept so that existing scripts
+            run unchanged. It emits a ``DeprecationWarning``.
 
         Keyword Arguments
         -----------------
@@ -56,11 +80,30 @@ class VehicleGenNominal:
         self._tag = "Nominal"
         self._config = _ConfigData()
 
-        if len(COV_list) != 2:
-            raise ValueError("Invalid COV list for nominal vehicle generator.")
+        if COV_list is not None:
+            if kernel_scales is not None:
+                raise TypeError(
+                    "Give the scales once, as kernel_scales; COV_list is its "
+                    "deprecated name."
+                )
+            warnings.warn(
+                "VehicleGenNominal: COV_list is deprecated, use kernel_scales. "
+                "With the default triangular kernel the values are fractional "
+                "half-widths, not coefficients of variation.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            kernel_scales = COV_list
+        if kernel_scales is None:
+            raise TypeError(
+                "VehicleGenNominal requires kernel_scales, the relative scales "
+                "for axle weight and axle spacing."
+            )
+        if len(kernel_scales) != 2:
+            raise ValueError("Invalid kernel scales for nominal vehicle generator.")
 
         self._nominal_vehicle = nominal_vehicle
-        self._COV_list = COV_list  # COV_list = [COV_AW, COV_AS]
+        self._kernel_scales = list(kernel_scales)  # [AW, AS]
 
         self._set_config(**kwargs)
 
@@ -70,7 +113,7 @@ class VehicleGenNominal:
         attribute_dict["tag"] = self._tag
         attribute_dict["config"] = self._config
         attribute_dict["nominal_vehicle"] = self._nominal_vehicle
-        attribute_dict["COV_list"] = self._COV_list
+        attribute_dict["kernel_scales"] = self._kernel_scales
 
         return attribute_dict
 
@@ -78,7 +121,16 @@ class VehicleGenNominal:
         self._tag = attribute_dict["tag"]
         self._config = attribute_dict["config"]
         self._nominal_vehicle = attribute_dict["nominal_vehicle"]
-        self._COV_list = attribute_dict["COV_list"]
+        # Simulations saved before the rename store the scales as "COV_list".
+        if "kernel_scales" in attribute_dict:
+            self._kernel_scales = attribute_dict["kernel_scales"]
+        else:
+            self._kernel_scales = attribute_dict["COV_list"]
+
+    @property
+    def kernel_scales(self) -> list[float]:
+        """The relative kernel scales for axle weight and axle spacing."""
+        return list(self._kernel_scales)
 
     @property
     def tag(self) -> str:
@@ -117,7 +169,11 @@ class VehicleGenNominal:
             vehicle_classifier = _VehClassAxle()
 
         model_data = _VehModelDataNominal(
-            self._config, vehicle_classifier, lfc, self._nominal_vehicle, self._COV_list
+            self._config,
+            vehicle_classifier,
+            lfc,
+            self._nominal_vehicle,
+            self._kernel_scales,
         )
 
         return _VehicleGenNominal(model_data), model_data
