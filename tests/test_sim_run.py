@@ -101,7 +101,7 @@ def test_sim_run():
     # Vehicle generator nominal
     try:
         vehicle_gen_nominal = pb.VehicleGenNominal(
-            nominal_vehicle=vehicle, COV_list=[1.0, 0.1]
+            nominal_vehicle=vehicle, kernel_scales=[1.0, 0.1]
         )
     except Exception as e:
         pytest.fail(f"Vehicle generator nominal setup failed: {e}")
